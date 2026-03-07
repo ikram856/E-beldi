@@ -24,10 +24,10 @@ const cooperativesData = [
         address: "Route d'Ait Melloul, Agadir 80000",
         mapsLink: "https://maps.google.com/?q=30.4278,-9.5981",
         products: [
-            { id: 101, name: "Huile d'Argan Pure", price: 120, unit: "100ml", category: "Huiles", image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=400&q=80", stock: 50 },
-            { id: 102, name: "Savon Argan & Rose", price: 45, unit: "pièce", category: "Cosmétiques", image: "https://images.unsplash.com/photo-1584305574647-0cc949a2bb9f?w=400&q=80", stock: 80 },
-            { id: 103, name: "Crème Visage Argan", price: 180, unit: "50ml", category: "Cosmétiques", image: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&q=80", stock: 30 },
-            { id: 104, name: "Amlou Traditionnel", price: 85, unit: "250g", category: "Argan", image: "https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?w=400&q=80", stock: 45 },
+            { id: 101, name: "Huile d'Argan Pure", price: 520, unit: "100ml", category: "Huiles", image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=400&q=80", stock: 50 },
+            { id: 102, name: "Savon Argan & Rose", price: 180, unit: "pièce", category: "Cosmétiques", image: "https://images.unsplash.com/photo-1584305574647-0cc949a2bb9f?w=400&q=80", stock: 80 },
+            { id: 103, name: "Crème Visage Argan", price: 750, unit: "50ml", category: "Cosmétiques", image: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&q=80", stock: 30 },
+            { id: 104, name: "Amlou Traditionnel", price: 320, unit: "250g", category: "Argan", image: "https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?w=400&q=80", stock: 45 },
         ],
         reviewsList: [
             { name: "Sarah M.", rating: 5, text: "Huile d'argan exceptionnelle, pure et authentique. Livraison rapide!", date: "Mars 2025" },
@@ -55,9 +55,9 @@ const cooperativesData = [
         address: "Médina de Marrakech, Souk des tapis",
         mapsLink: "https://maps.google.com/?q=31.6295,-7.9811",
         products: [
-            { id: 201, name: "Tapis Berbère 120x80", price: 850, unit: "pièce", category: "Tapis", image: "https://images.unsplash.com/photo-1531835551805-16d864c8d311?w=400&q=80", stock: 12 },
-            { id: 202, name: "Coussin Brodé", price: 220, unit: "pièce", category: "Textile", image: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&q=80", stock: 25 },
-            { id: 203, name: "Sac Berbère", price: 380, unit: "pièce", category: "Artisanat", image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=400&q=80", stock: 18 },
+            { id: 201, name: "Tapis Berbère 120x80", price: 7800, unit: "pièce", category: "Tapis", image: "https://images.unsplash.com/photo-1531835551805-16d864c8d311?w=400&q=80", stock: 12 },
+            { id: 202, name: "Coussin Brodé", price: 1800, unit: "pièce", category: "Textile", image: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&q=80", stock: 25 },
+            { id: 203, name: "Sac Berbère", price: 3500, unit: "pièce", category: "Artisanat", image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=400&q=80", stock: 18 },
         ],
         reviewsList: [
             { name: "Alice B.", rating: 5, text: "Un tapis magnifique, les couleurs sont éclatantes!", date: "Avr 2025" },
@@ -84,9 +84,9 @@ const cooperativesData = [
         address: "Taliouine, Province de Taroudant",
         mapsLink: "https://maps.google.com/?q=30.5333,-8.8833",
         products: [
-            { id: 301, name: "Safran Pur Grade 1", price: 250, unit: "1g", category: "Safran", image: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400&q=80", stock: 100 },
-            { id: 302, name: "Thé au Safran", price: 95, unit: "50g", category: "Épices", image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=400&q=80", stock: 60 },
-            { id: 303, name: "Miel & Safran", price: 145, unit: "200g", category: "Bio", image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=400&q=80", stock: 35 },
+            { id: 301, name: "Safran Pur Grade 1", price: 1200, unit: "1g", category: "Safran", image: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400&q=80", stock: 100 },
+            { id: 302, name: "Thé au Safran", price: 420, unit: "50g", category: "Épices", image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=400&q=80", stock: 60 },
+            { id: 303, name: "Miel & Safran", price: 780, unit: "200g", category: "Bio", image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=400&q=80", stock: 35 },
         ],
         reviewsList: [
             { name: "Jean P.", rating: 5, text: "Le meilleur safran que j'aie jamais goûté. Authentique.", date: "Mars 2025" },
@@ -113,9 +113,9 @@ const cooperativesData = [
         address: "Médina de Fès, Quartier des potiers",
         mapsLink: "https://maps.google.com/?q=34.0181,-5.0078",
         products: [
-            { id: 401, name: "Tajine Décoratif", price: 320, unit: "pièce", category: "Poterie", image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80", stock: 20 },
-            { id: 402, name: "Bol Zellige", price: 180, unit: "pièce", category: "Décoration", image: "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=400&q=80", stock: 40 },
-            { id: 403, name: "Vase Peint", price: 420, unit: "pièce", category: "Artisanat", image: "https://images.unsplash.com/photo-1609761781617-90e7e4e7cf03?w=400&q=80", stock: 15 },
+            { id: 401, name: "Tajine Décoratif", price: 1800, unit: "pièce", category: "Poterie", image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80", stock: 20 },
+            { id: 402, name: "Bol Zellige", price: 950, unit: "pièce", category: "Décoration", image: "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=400&q=80", stock: 40 },
+            { id: 403, name: "Vase Peint", price: 2600, unit: "pièce", category: "Artisanat", image: "https://images.unsplash.com/photo-1609761781617-90e7e4e7cf03?w=400&q=80", stock: 15 },
         ],
         reviewsList: [
             { name: "Claire D.", rating: 5, text: "Des pièces magnifiques, vraie qualité artisanale!", date: "Avr 2025" },
