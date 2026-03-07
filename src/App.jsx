@@ -15,7 +15,7 @@ const cooperativesData = [
         categories: ["Argan", "Huiles", "Cosmétiques"],
         image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80",
         coverImage: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=1200&q=80",
-        video: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+        video: "https://www.youtube.com/embed/Nqinx6BRhmI",
         description: "Fondée en 2005, notre coopérative regroupe 45 femmes de la région du Souss qui travaillent l'huile d'argan selon des méthodes traditionnelles transmises de génération en génération.",
         members: 45,
         founded: 2005,
@@ -46,7 +46,7 @@ const cooperativesData = [
         categories: ["Artisanat", "Tapis", "Textile"],
         image: "https://images.unsplash.com/photo-1590736969596-b4e4d8c7e23c?w=600&q=80",
         coverImage: "https://images.unsplash.com/photo-1539635278303-d4002c07eae3?w=1200&q=80",
-        video: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+        video: "https://www.youtube.com/embed/Nqinx6BRhmI",
         description: "Nos 32 artisanes tissent des tapis berbères authentiques à la main depuis plus de 20 ans, perpétuant un art millénaire avec des laines naturelles teintées à base de plantes.",
         members: 32,
         founded: 2003,
@@ -75,7 +75,7 @@ const cooperativesData = [
         categories: ["Épices", "Safran", "Bio"],
         image: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=600&q=80",
         coverImage: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=1200&q=80",
-        video: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+        video: "https://www.youtube.com/embed/Nqinx6BRhmI",
         description: "Nous cultivons le safran le plus précieux du monde dans les montagnes de Taliouine. 28 femmes récoltent à la main les stigmates dorés chaque automne.",
         members: 28,
         founded: 2008,
@@ -104,7 +104,7 @@ const cooperativesData = [
         categories: ["Artisanat", "Poterie", "Décoration"],
         image: "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=600&q=80",
         coverImage: "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=1200&q=80",
-        video: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+        video: "https://www.youtube.com/embed/Nqinx6BRhmI",
         description: "L'art de la zellige et de la poterie marocaine perpétué par 38 femmes artisanes de Fès el-Bali. Chaque pièce raconte l'histoire d'un savoir-faire millénaire.",
         members: 38,
         founded: 2001,
@@ -432,7 +432,7 @@ function HomePage({ navigateTo }) {
                     <div style={{ position: "relative", paddingBottom: "45%", height: 0, overflow: "hidden", maxWidth: 900, margin: "0 auto", border: "1px solid rgba(201,168,76,0.3)" }}>
                         <iframe
                             style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: "none" }}
-                            src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&rel=0"
+                            src="https://www.youtube.com/embed/Nqinx6BRhmI?autoplay=0&rel=0"
                             title="Le travail des femmes coopératives"
                             allowFullScreen
                         />
