@@ -1,1668 +1,1407 @@
 import { useState, useEffect, useRef } from "react";
+import { QRCodeSVG } from "qrcode.react";
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 
-// ============================================================
-// DATA
-// ============================================================
-const cooperativesData = [
-    {
-        id: 1,
-        name: "Coopérative Argan Souss",
-        region: "Agadir",
-        lat: 30.4278,
-        lng: -9.5981,
-        rating: 4.8,
-        reviews: 124,
-        categories: ["Argan", "Huiles", "Cosmétiques"],
-        image: "https://explore-agadirsoussmassa.com/wp-content/uploads/2020/04/argan321.jpg",
-        coverImage: "https://cooperativekaouki.com/wp-content/uploads/2024/07/Le-Dictionnaire-Berbere.jpg",
-        video: "https://www.youtube.com/embed/Nqinx6BRhmI",
-        description: "Fondée en 2005, notre coopérative regroupe 45 femmes de la région du Souss qui travaillent l'huile d'argan selon des méthodes traditionnelles transmises de génération en génération.",
-        members: 45,
-        founded: 2005,
-        phone: "+212 528 123 456",
-        email: "argan.souss@coop.ma",
-        address: "Route d'Ait Melloul, Agadir 80000",
-        mapsLink: "https://maps.google.com/?q=30.4278,-9.5981",
-        products: [
-            { id: 101, name: "Huile d'Argan Pure", price: 120, unit: "100ml", category: "Huiles", image: "https://plus.unsplash.com/premium_photo-1739831740991-7c37ce2a5d89?q=80&w=687&auto=format&fit=crop", stock: 50 },
-            { id: 102, name: "Savon Argan & Rose", price: 45, unit: "pièce", category: "Cosmétiques", image: "https://images.unsplash.com/photo-1584305574647-0cc949a2bb9f?w=400&q=80", stock: 80 },
-            { id: 103, name: "Crème Visage Argan", price: 180, unit: "50ml", category: "Cosmétiques", image: "https://media.istockphoto.com/id/182797917/fr/photo/lhuile-dolive-cr%C3%A8me-pour-le-visage.webp?a=1&b=1&s=612x612&w=0&k=20&c=q-jHlN8Iq1wPMrvCfHwvwsSyKx0CxqMZ6fW_KdGwX-s=", stock: 30 },
-            { id: 104, name: "Amlou Traditionnel", price: 85, unit: "250g", category: "Argan", image: "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?w=400&q=80", stock: 45 },
-        ],
-        reviewsList: [
-            { name: "Sarah M.", rating: 5, text: "Huile d'argan exceptionnelle, pure et authentique. Livraison rapide!", date: "Mars 2025" },
-            { name: "Fatima R.", rating: 5, text: "Produits magnifiques. On sent le travail artisanal de qualité.", date: "Fév 2025" },
-            { name: "Marie L.", rating: 4, text: "Très satisfaite de ma commande. Je recommande vivement.", date: "Jan 2025" },
-        ]
-    },
-    {
-        id: 2,
-        name: "Tapis Haut Atlas",
-        region: "Marrakech",
-        lat: 31.6295,
-        lng: -7.9811,
-        rating: 4.9,
-        reviews: 89,
-        categories: ["Artisanat", "Tapis", "Textile"],
-        image: "https://media.istockphoto.com/id/1171675915/fr/photo/rug-street-shop-%C3%A0-fez-medina-maroc-afrique-du-nord.webp?a=1&b=1&s=612x612&w=0&k=20&c=tN-7Wld_cuV1NhebvAJ5s5L1bHaiv6lc9zC3szF-gKs=",
-        coverImage: "https://images.unsplash.com/photo-1740168254713-1e8695f89ffe?w=600&auto=format&fit=crop&q=60",
-        video: "https://www.youtube.com/embed/Nqinx6BRhmI",
-        description: "Nos 32 artisanes tissent des tapis berbères authentiques à la main depuis plus de 20 ans, perpétuant un art millénaire avec des laines naturelles teintées à base de plantes.",
-        members: 32,
-        founded: 2003,
-        phone: "+212 524 234 567",
-        email: "tapis.atlas@coop.ma",
-        address: "Médina de Marrakech, Souk des tapis",
-        mapsLink: "https://maps.google.com/?q=31.6295,-7.9811",
-        products: [
-            { id: 201, name: "Tapis Berbère 120x80", price: 850, unit: "pièce", category: "Tapis", image: "https://images.unsplash.com/photo-1723136240443-0ddeda3284eb?w=600&auto=format&fit=crop&q=60", stock: 12 },
-            { id: 202, name: "Coussin Brodé", price: 220, unit: "pièce", category: "Textile", image: "https://plus.unsplash.com/premium_photo-1670256539401-ca1166876a26?q=80&w=687&auto=format&fit=crop", stock: 25 },
-            { id: 203, name: "Sac Berbère", price: 380, unit: "pièce", category: "Artisanat", image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=400&q=80", stock: 18 },
-        ],
-        reviewsList: [
-            { name: "Alice B.", rating: 5, text: "Un tapis magnifique, les couleurs sont éclatantes!", date: "Avr 2025" },
-            { name: "Nadia K.", rating: 5, text: "Qualité exceptionnelle, artisanat authentique.", date: "Mars 2025" },
-        ]
-    },
-    {
-        id: 3,
-        name: "Safran de Taliouine",
-        region: "Taroudant",
-        lat: 30.5333,
-        lng: -8.8833,
-        rating: 4.7,
-        reviews: 67,
-        categories: ["Épices", "Safran", "Bio"],
-        image: "https://images.unsplash.com/photo-1560076649-950a9ef4a860?q=80&w=1170&auto=format&fit=crop",
-        coverImage: "https://www.laquotidienne.fr/wp-content/uploads/2019/11/maroc.jpg",
-        video: "https://www.youtube.com/embed/Nqinx6BRhmI",
-        description: "Nous cultivons le safran le plus précieux du monde dans les montagnes de Taliouine. 28 femmes récoltent à la main les stigmates dorés chaque automne.",
-        members: 28,
-        founded: 2008,
-        phone: "+212 528 345 678",
-        email: "safran.taliouine@coop.ma",
-        address: "Taliouine, Province de Taroudant",
-        mapsLink: "https://maps.google.com/?q=30.5333,-8.8833",
-        products: [
-            { id: 301, name: "Safran Pur Grade 1", price: 250, unit: "1g", category: "Safran", image: "https://media.istockphoto.com/id/1169813183/photo/saffron.jpg?s=2048x2048&w=is&k=20&c=cK2jzercfG8GlkCdnL_frVIl4snA1SWfo7h4TuHcPZU=", stock: 100 },
-            { id: 302, name: "Thé au Safran", price: 95, unit: "50g", category: "Épices", image: "https://plus.unsplash.com/premium_photo-1731696604758-e7bb870ab222?q=80&w=1170&auto=format&fit=crop", stock: 60 },
-            { id: 303, name: "Miel & Safran", price: 145, unit: "200g", category: "Bio", image: "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=400&q=80", stock: 35 },
-        ],
-        reviewsList: [
-            { name: "Jean P.", rating: 5, text: "Le meilleur safran que j'aie jamais goûté. Authentique.", date: "Mars 2025" },
-            { name: "Amina S.", rating: 4, text: "Parfum envoûtant, qualité premium.", date: "Fév 2025" },
-        ]
-    },
-    {
-        id: 4,
-        name: "Poterie Fès",
-        region: "Fès",
-        lat: 34.0181,
-        lng: -5.0078,
-        rating: 4.6,
-        reviews: 112,
-        categories: ["Artisanat", "Poterie", "Décoration"],
-        image: "https://images.unsplash.com/photo-1553523292-1140e57d4f87?q=80&w=1170&auto=format&fit=crop",
-        coverImage: "https://img-4.linternaute.com/qfaJYsy1PHp-1crKq3n1CTWBj-I=/1500x/smart/0baa88895e6742b29a231bfc70c85b55/ccmcms-linternaute/86505971.jpg",
-        video: "https://www.youtube.com/embed/Nqinx6BRhmI",
-        description: "L'art de la zellige et de la poterie marocaine perpétué par 38 femmes artisanes de Fès el-Bali. Chaque pièce raconte l'histoire d'un savoir-faire millénaire.",
-        members: 38,
-        founded: 2001,
-        phone: "+212 535 456 789",
-        email: "poterie.fes@coop.ma",
-        address: "Médina de Fès, Quartier des potiers",
-        mapsLink: "https://maps.google.com/?q=34.0181,-5.0078",
-        products: [
-            { id: 401, name: "Tajine Décoratif", price: 320, unit: "pièce", category: "Poterie", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAH51YSCxuTvM7J4DlRu_wnIZ0a1hGn5AcGA&s", stock: 20 },
-            { id: 402, name: "Bol Zellige", price: 180, unit: "pièce", category: "Décoration", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROAnHyeqEgDwIgY9invKTELH4nmFMa66FLXg&s", stock: 40 },
-            { id: 403, name: "Vase Peint", price: 420, unit: "pièce", category: "Artisanat", image: "https://www.proantic.com/galerie/galerie-styles-et-chine/img/1138332-main-646e27a04d942.jpg", stock: 15 },
-        ],
-        reviewsList: [
-            { name: "Claire D.", rating: 5, text: "Des pièces magnifiques, vraie qualité artisanale!", date: "Avr 2025" },
-            { name: "Hassan M.", rating: 4, text: "Beau travail, livraison soignée.", date: "Mars 2025" },
-        ]
-        
-    },
-];
+// Fix icônes Leaflet avec Vite
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+});
 
-const packagesData = [
-    {
-        id: "p1",
-        name: "Assil",
-        price: 450,
-        originalPrice: 580,
-        description: "Un coffret luxueux réunissant les meilleurs produits à l'argan de 2 coopératives",
-        cooperatives: ["Coopérative Argan Souss"],
-        items: ["Huile d'Argan Pure 100ml", "Savon Argan & Rose x2", "Crème Visage Argan 50ml"],
-        image: "https://www.arganell.com/wp-content/uploads/2024/05/BEAUTY-ESSENTIALS3.jpg",
-        badge: "Best Seller"
-    },
-    {
-        id: "p2",
-        name: "Mokhtar",
-        price: 980,
-        originalPrice: 1250,
-        description: "Une sélection premium de produits artisanaux et épices rares du Maroc",
-        cooperatives: ["Tapis Haut Atlas", "Safran de Taliouine"],
-        items: ["Safran Grade 1 (2g)", "Coussin Brodé", "Thé au Safran", "Miel & Safran"],
-        image: "https://img.freepik.com/photos-premium/composition-plat-diverses-epices-mortiers-fond-ardoise-brune-vue-dessus_290431-9889.jpg?semt=ais_hybrid&w=740&q=80",
-        badge: "Premium"
-    },
-    {
-        id: "p3",
-        name: "i-bladi",
-        price: 720,
-        originalPrice: 920,
-        description: "Transformez votre intérieur avec l'artisanat marocain authentique",
-        cooperatives: ["Poterie Fès", "Tapis Haut Atlas"],
-        items: ["Bol Zellige", "Coussin Brodé", "Tajine Décoratif"],
-        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQzPbgsNQWzDzpAq1OmewFopkCxp-UAfHoeAg&s",
-        badge: "Nouveauté"
-    },
-];
+const goldIcon = new L.Icon({
+  iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-gold.png",
+  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+  iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41],
+});
 
-const visibilityClients = [
-    { name: "Hôtel La Mamounia", type: "Hôtel 5★", description: "Fournisseur officiel en produits artisanaux et cosmétiques argan", image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&q=80" },
-    { name: "Four Seasons Marrakech", type: "Hôtel 5★", description: "Produits bien-être dans les suites et spa", image: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=400&q=80" },
-    { name: "VisitMarrakech", type: "Tourisme", description: "Coffrets cadeaux pour clients VIP et événements", image: "https://images.unsplash.com/photo-1539635278303-d4002c07eae3?w=400&q=80" },
-    { name: "Air Arabia", type: "Compagnie Aérienne", description: "Boutique duty-free et cadeaux d'entreprise", image: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=400&q=80" },
-];
-
-const faqData = [
-    { q: "Comment passer une commande ?", a: "Naviguez vers la coopérative de votre choix, sélectionnez vos produits et ajoutez-les au panier. Choisissez ensuite votre mode de livraison lors du checkout." },
-    { q: "Quels sont les délais de livraison ?", a: "La livraison standard prend 3-5 jours ouvrables. La livraison express est disponible sous 24-48h pour les grandes villes." },
-    { q: "Puis-je commander des produits personnalisés ?", a: "Oui ! Chaque page de coopérative dispose d'un formulaire de contact pour les commandes personnalisées." },
-    { q: "Les produits sont-ils certifiés ?", a: "Oui, toutes nos coopératives sont certifiées par le Ministère de l'Agriculture marocain." },
-    { q: "Comment soutenir les coopératives ?", a: "En achetant directement sur notre plateforme, vous garantissez que 85% du prix va directement aux artisanes." },
-    { q: "Quels modes de paiement sont acceptés ?", a: "Nous acceptons les cartes bancaires (Visa, Mastercard), le virement bancaire, et le paiement à la livraison pour le Maroc." },
-];
-
-// ============================================================
-// SUBSCRIPTION PLANS DATA
-// ============================================================
-const subscriptionPlans = {
-    cooperatives: [
-        {
-            id: "coop-starter",
-            name: "Starter",
-            nameAr: "بداية",
-            price: 100,
-            period: "an",
-            color: "#c9a84c",
-            gradient: "linear-gradient(135deg, #e8d5a3, #c9a84c)",
-            icon: "",
-            badge: null,
-            description: "Parfait pour les coopératives qui débutent leur présence en ligne.",
-            features: [
-                { label: "1 page coopérative personnalisée", included: true },
-                { label: "Jusqu'à 10 produits listés", included: true },
-                { label: "Formulaire de contact intégré", included: true },
-                { label: "Apparition sur la carte interactive", included: true },
-                { label: "Tableau de bord basique", included: true },
-                { label: "Support par email", included: true },
-                { label: "Coffrets multi-coopératives", included: false },
-                { label: "Badge « Certifiée »", included: false },
-                { label: "Mise en avant page d'accueil", included: false },
-                { label: "Statistiques avancées", included: false },
-                { label: "Manager dédié", included: false },
-            ]
-        },
-        {
-            id: "coop-pro",
-            name: "Artisane Pro",
-            nameAr: "محترفة",
-            price: 250,
-            period: "an",
-            color: "#c4622d",
-            gradient: "linear-gradient(135deg, #e8a87c, #c4622d)",
-            icon: "",
-            badge: "Populaire",
-            description: "La solution complète pour développer votre coopérative et augmenter vos ventes.",
-            features: [
-                { label: "1 page coopérative personnalisée", included: true },
-                { label: "Produits illimités", included: true },
-                { label: "Formulaire de contact intégré", included: true },
-                { label: "Apparition sur la carte interactive", included: true },
-                { label: "Tableau de bord avancé", included: true },
-                { label: "Support prioritaire (chat + email)", included: true },
-                { label: "Participation aux coffrets multi-coopératives", included: true },
-                { label: "Badge « Certifiée »", included: true },
-                { label: "Mise en avant page d'accueil (1×/mois)", included: true },
-                { label: "Statistiques avancées & rapports", included: true },
-                { label: "Manager dédié", included: false },
-            ]
-        },
+// ─────────────────────────────────────────────
+// DONNÉES — Coopératives certifiées Marrakech-Safi
+// ─────────────────────────────────────────────
+const cooperatives = [
+  {
+    id: 1, name: "Argan Souss", ville: "Agadir", region: "Marrakech-Safi", lat: 30.4278, lng: -9.5981,
+    secteur: "Argan & Cosmétiques", certifiee: true, membres: 45, fondee: 2005,
+    rating: 4.8, avis: 124,
+    image: "https://images.unsplash.com/photo-1611735341450-74d61e660ad2?w=800&q=85&auto=format&fit=crop",
+    cover: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=1400&q=85&auto=format&fit=crop",
+    tags: ["Argan","Huiles","Cosmétiques","Bio"],
+    story: "Fondée en 2005 par 45 femmes rurales du Souss, cette coopérative perpétue l'extraction traditionnelle de l'huile d'argan. Labellisée commerce équitable depuis 2012, elle exporte vers 20 pays tout en préservant un savoir-faire millénaire inscrit au patrimoine immatériel de l'UNESCO.",
+    contact: { tel: "+212 528 123 456", email: "argan.souss@ebeldi.ma", adresse: "Route d'Ait Melloul, Agadir 80000" },
+    produits: [
+      { id: 101, nom: "Huile d'Argan Pure", prix: 120, unite: "100ml", cat: "Huiles", stock: 50, image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=500&q=85&auto=format&fit=crop" },
+      { id: 102, nom: "Savon Argan & Rose", prix: 45, unite: "pièce", cat: "Cosmétiques", stock: 80, image: "https://images.unsplash.com/photo-1584305574647-0cc949a2bb9f?w=500&q=85&auto=format&fit=crop" },
+      { id: 103, nom: "Crème Visage Argan", prix: 180, unite: "50ml", cat: "Cosmétiques", stock: 30, image: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=500&q=85&auto=format&fit=crop" },
+      { id: 104, nom: "Amlou Traditionnel", prix: 85, unite: "250g", cat: "Argan", stock: 45, image: "https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?w=500&q=85&auto=format&fit=crop" },
     ],
-    particuliers: [
-        {
-            id: "part-free",
-            name: "Découverte-Atlas",
-            nameAr: "اكتشاف",
-            price: 0,
-            period: "mois",
-            color: "#4a6741",
-            gradient: "linear-gradient(135deg, #a8c4a2, #4a6741)",
-            icon: "",
-            badge: "Gratuit",
-            description: "Explorez le monde des coopératives marocaines sans engagement.",
-            features: [
-                { label: "Accès à toutes les coopératives", included: true },
-                { label: "Commandes illimitées", included: true },
-                { label: "Suivi de commande basique", included: true },
-                { label: "Liste de favoris (5 max)", included: true },
-                { label: "Livraison standard", included: true },
-                { label: "Accès aux coffrets", included: false },
-                { label: "Livraison express offerte", included: false },
-                { label: "Réductions exclusives membres", included: false },
-                { label: "Accès early aux nouveautés", included: false },
-                { label: "Programme de fidélité", included: false },
-            ]
-        },
-        {
-            id: "part-premium",
-            name: "Beldi Premium",
-            nameAr: "بلدي بريميوم",
-            price: 80,
-            period: "mois",
-            color: "#c9a84c",
-            gradient: "linear-gradient(135deg, #e8d5a3, #8b6914)",
-            icon: "",
-            badge: "Recommandé",
-            description: "Vivez l'expérience E-beldi dans toute sa richesse avec des avantages exclusifs.",
-            features: [
-                { label: "Accès à toutes les coopératives", included: true },
-                { label: "Commandes illimitées", included: true },
-                { label: "Suivi de commande en temps réel", included: true },
-                { label: "Liste de favoris illimitée", included: true },
-                { label: "Livraison standard", included: true },
-                { label: "Accès prioritaire aux coffrets", included: true },
-                { label: "1 livraison express offerte/mois", included: true },
-                { label: "Réductions exclusives (−10%)", included: true },
-                { label: "Accès early aux nouveautés", included: true },
-                { label: "Programme de fidélité Gold", included: true },
-            ]
-        },
+    offresB2B: [
+      { label: "Amenities Hôtel (lot 50)", prix: 3200, desc: "Kit savon + crème argan personnalisé à votre logo" },
+      { label: "Atelier découverte argan", prix: 800, desc: "Animation 1h pour groupes jusqu'à 20 personnes" },
+      { label: "Coffret cadeau VIP", prix: 450, desc: "Sélection premium pour cadeaux clients hôtel" },
     ],
-    hospitality: [
-        {
-            id: "hotel-essentiel",
-            name: "creat-bladi",
-            nameAr: "أساسي",
-            price: 15000,
-            period: "mois",
-            color: "#7a5c3e",
-            gradient: "linear-gradient(135deg, #c4a882, #7a5c3e)",
-            icon: "",
-            badge: null,
-            description: "Pour les établissements souhaitant offrir une touche artisanale authentique à leurs clients.",
-            features: [
-                { label: "Catalogue produits B2B dédié", included: true },
-                { label: "Commandes groupées (min 10 unités)", included: true },
-                { label: "Prix grossiste (−15%)", included: true },
-                { label: "Livraison hebdomadaire programmée", included: true },
-                { label: "Facturation mensuelle simplifiée", included: true },
-                { label: "2 coopératives partenaires", included: true },
-                { label: "Personnalisation emballage logo", included: false },
-                { label: "Account manager dédié", included: false },
-                { label: "Visite coopérative pour vos clients", included: false },
-                { label: "Expériences immersives sur site", included: false },
-                { label: "Programme co-branding", included: false },
-            ]
-        },
-        {
-            id: "hotel-prestige",
-            name: "Prestige-Atlas",
-            nameAr: "مرموق",
-            price: 28000,
-            period: "mois",
-            color: "#c9a84c",
-            gradient: "linear-gradient(135deg, #e8d5a3, #c9a84c)",
-            icon: "",
-            badge: "Populaire",
-            description: "L'alliance parfaite entre luxe hôtelier et authenticité artisanale marocaine.",
-            features: [
-                { label: "Catalogue produits B2B dédié", included: true },
-                { label: "Commandes groupées (min 5 unités)", included: true },
-                { label: "Prix grossiste (−25%)", included: true },
-                { label: "Livraison bi-hebdomadaire programmée", included: true },
-                { label: "Facturation mensuelle simplifiée", included: true },
-                { label: "Toutes les coopératives partenaires", included: true },
-                { label: "Personnalisation emballage logo", included: true },
-                { label: "Account manager dédié", included: true },
-                { label: "Visite coopérative pour vos clients", included: true },
-                { label: "Expériences immersives sur site", included: false },
-                { label: "Programme co-branding", included: false },
-            ]
-        },
-        {
-            id: "hotel-hemma",
-            name: "lhemma",
-            nameAr: "حصري",
-            price: 49000,
-            period: "mois",
-            color: "#1a1208",
-            gradient: "linear-gradient(135deg, #4a3520, #1a1208)",
-            icon: "",
-            badge: "Exclusif",
-            description: "Une expérience sur-mesure pour les palaces et établissements 5 étoiles qui souhaitent se distinguer.",
-            features: [
-                { label: "Catalogue produits B2B dédié", included: true },
-                { label: "Commandes sur mesure (sans minimum)", included: true },
-                { label: "Prix grossiste (−35%)", included: true },
-                { label: "Livraison quotidienne disponible", included: true },
-                { label: "Facturation et comptabilité dédiées", included: true },
-                { label: "Toutes les coopératives + accès exclusifs", included: true },
-                { label: "Personnalisation complète emballage & produits", included: true },
-                { label: "Account manager & équipe dédiés", included: true },
-                { label: "Visites coopératives VIP pour clients", included: true },
-                { label: "Expériences immersives sur site (ateliers)", included: true },
-                { label: "Programme co-branding & storytelling", included: true },
-            ]
-        },
+    avisListe: [
+      { nom: "Riad Dar Zitoun", type: "Riad", note: 5, texte: "Nos clients adorent les amenities argan. Partenariat renouvelé 3 ans.", date: "Avr 2025" },
+      { nom: "Atlas Tours", type: "Tour-opérateur", note: 5, texte: "L'atelier argan est le point fort de nos circuits.", date: "Mars 2025" },
     ]
+  },
+  {
+    id: 2, name: "Tapis Haut Atlas", ville: "Marrakech", region: "Marrakech-Safi", lat: 31.6295, lng: -7.9811,
+    secteur: "Tissage & Tapis", certifiee: true, membres: 32, fondee: 2003,
+    rating: 4.9, avis: 89,
+    image: "https://images.unsplash.com/photo-1590736969955-71cc94901144?w=800&q=85&auto=format&fit=crop",
+    cover: "https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=1400&q=85&auto=format&fit=crop",
+    tags: ["Tapis","Tissage","Textile","Berbère"],
+    story: "32 artisanes berbères des villages du Haut Atlas tissent à la main des tapis aux motifs ancestraux. Chaque tapis est une carte géographique de l'âme berbère, teint aux plantes locales. Leurs créations ornent les plus beaux riads de Marrakech.",
+    contact: { tel: "+212 524 234 567", email: "tapis.atlas@ebeldi.ma", adresse: "Médina de Marrakech, Souk des tapis" },
+    produits: [
+      { id: 201, nom: "Tapis Berbère 120×80", prix: 850, unite: "pièce", cat: "Tapis", stock: 12, image: "https://images.unsplash.com/photo-1600166898405-da9535204843?w=500&q=85&auto=format&fit=crop" },
+      { id: 202, nom: "Coussin Brodé", prix: 220, unite: "pièce", cat: "Textile", stock: 25, image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&q=85&auto=format&fit=crop" },
+      { id: 203, nom: "Sac Berbère", prix: 380, unite: "pièce", cat: "Artisanat", stock: 18, image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=500&q=85&auto=format&fit=crop" },
+    ],
+    offresB2B: [
+      { label: "Décoration chambre (lot 10)", prix: 7500, desc: "Tapis + coussins assortis pour 10 chambres" },
+      { label: "Atelier tissage berbère", prix: 1200, desc: "Initiation au tissage pour groupes touristiques" },
+      { label: "Tapis sur mesure", prix: 2800, desc: "Création personnalisée aux couleurs de votre établissement" },
+    ],
+    avisListe: [
+      { nom: "La Mamounia", type: "Hôtel 5★", note: 5, texte: "Nos suites sont décorées avec leurs tapis. Qualité irréprochable.", date: "Avr 2025" },
+      { nom: "Marrakech Authentique", type: "Agence de voyage", note: 5, texte: "L'atelier tissage est un incontournable de nos circuits.", date: "Mars 2025" },
+    ]
+  },
+  {
+    id: 3, name: "Safran de Taliouine", ville: "Taroudant", region: "Marrakech-Safi", lat: 30.5333, lng: -8.8833,
+    secteur: "Épices & Produits du terroir", certifiee: true, membres: 28, fondee: 2008,
+    rating: 4.7, avis: 67,
+    image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=85&auto=format&fit=crop",
+    cover: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1400&q=85&auto=format&fit=crop",
+    tags: ["Safran","Épices","Bio","Terroir"],
+    story: "À 1800m d'altitude dans l'Anti-Atlas, 28 femmes cultivent l'or rouge du Maroc depuis 2008. Chaque automne, elles récoltent à la main les stigmates du Crocus sativus — une tradition vieille de 2000 ans. Le safran de Taliouine est le seul au monde à bénéficier d'une IGP marocaine.",
+    contact: { tel: "+212 528 345 678", email: "safran.taliouine@ebeldi.ma", adresse: "Taliouine, Province de Taroudant" },
+    produits: [
+      { id: 301, nom: "Safran Pur Grade 1", prix: 250, unite: "1g", cat: "Safran", stock: 100, image: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=500&q=85&auto=format&fit=crop" },
+      { id: 302, nom: "Thé au Safran", prix: 95, unite: "50g", cat: "Épices", stock: 60, image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=500&q=85&auto=format&fit=crop" },
+      { id: 303, nom: "Miel & Safran", prix: 145, unite: "200g", cat: "Bio", stock: 35, image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=500&q=85&auto=format&fit=crop" },
+    ],
+    offresB2B: [
+      { label: "Kit bienvenue chambre (×50)", prix: 4500, desc: "Sachet safran + carte histoire pour chaque chambre" },
+      { label: "Menu gastronomique safran", prix: 600, desc: "Consultation chef + fourniture safran pour restaurant" },
+      { label: "Coffret dégustation", prix: 320, desc: "Assortiment safran, thé et miel pour boutique hôtel" },
+    ],
+    avisListe: [
+      { nom: "Four Seasons Marrakech", type: "Hôtel 5★", note: 5, texte: "Notre chef utilise leur safran. Les clients demandent où l'acheter.", date: "Mars 2025" },
+      { nom: "Saveurs du Maroc", type: "Tour gastronomique", note: 4, texte: "Visite de la coopérative intégrée dans notre circuit.", date: "Fév 2025" },
+    ]
+  },
+  {
+    id: 4, name: "Poterie de Safi", ville: "Safi", region: "Marrakech-Safi", lat: 32.2994, lng: -9.2372,
+    secteur: "Poterie & Céramique", certifiee: true, membres: 38, fondee: 2001,
+    rating: 4.6, avis: 112,
+    image: "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=800&q=85&auto=format&fit=crop",
+    cover: "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=1400&q=85&auto=format&fit=crop",
+    tags: ["Poterie","Céramique","Zellige","Décoration"],
+    story: "Safi est la capitale marocaine de la poterie depuis le XIIe siècle. Cette coopérative mixte de 38 artisans perpétue l'art de la céramique peinte à la main et du zellige. Leurs pièces ornent les plus grands palaces du Maroc et sont exportées dans 15 pays.",
+    contact: { tel: "+212 524 456 789", email: "poterie.safi@ebeldi.ma", adresse: "Quartier des potiers, Safi" },
+    produits: [
+      { id: 401, nom: "Tajine Décoratif", prix: 320, unite: "pièce", cat: "Poterie", stock: 20, image: "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=500&q=85&auto=format&fit=crop" },
+      { id: 402, nom: "Bol Zellige", prix: 180, unite: "pièce", cat: "Décoration", stock: 40, image: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=500&q=85&auto=format&fit=crop" },
+      { id: 403, nom: "Vase Peint à la Main", prix: 420, unite: "pièce", cat: "Artisanat", stock: 15, image: "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=500&q=85&auto=format&fit=crop" },
+    ],
+    offresB2B: [
+      { label: "Vaisselle restaurant (×100)", prix: 18000, desc: "Service complet céramique personnalisé pour restaurant" },
+      { label: "Décoration lobby hôtel", prix: 12000, desc: "Installation artistique zellige sur mesure" },
+      { label: "Atelier poterie touristes", prix: 950, desc: "Initiation 2h pour groupes jusqu'à 15 personnes" },
+    ],
+    avisListe: [
+      { nom: "Riad Kniza", type: "Riad", note: 5, texte: "Toute notre vaisselle vient de Safi. Nos clients adorent.", date: "Avr 2025" },
+      { nom: "Maroc Authentique Tours", type: "Tour-opérateur", note: 4, texte: "L'atelier poterie est le moment fort de nos circuits.", date: "Mars 2025" },
+    ]
+  },
+  {
+    id: 5, name: "Maroquinerie Marrakech", ville: "Marrakech", region: "Marrakech-Safi", lat: 31.6340, lng: -7.9956,
+    secteur: "Maroquinerie & Cuir", certifiee: true, membres: 22, fondee: 1998,
+    rating: 4.8, avis: 95,
+    image: "https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=800&q=85&auto=format&fit=crop",
+    cover: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1400&q=85&auto=format&fit=crop",
+    tags: ["Cuir","Maroquinerie","Mode","Babouches"],
+    story: "Au cœur de la médina de Marrakech, 22 maîtres maroquiniers travaillent le cuir tanné végétalement selon des techniques transmises depuis le XIVe siècle. Leurs créations — babouches, sacs, ceintures — sont vendues dans les boutiques de luxe de Paris, Milan et New York.",
+    contact: { tel: "+212 524 567 890", email: "maroquinerie.mak@ebeldi.ma", adresse: "Médina de Marrakech, Souk des tanneurs" },
+    produits: [
+      { id: 501, nom: "Babouches Brodées", prix: 280, unite: "paire", cat: "Mode", stock: 30, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&q=85&auto=format&fit=crop" },
+      { id: 502, nom: "Sac Cuir Naturel", prix: 750, unite: "pièce", cat: "Maroquinerie", stock: 12, image: "https://images.unsplash.com/photo-1473188588951-666fce8e7c68?w=500&q=85&auto=format&fit=crop" },
+      { id: 503, nom: "Ceinture Artisanale", prix: 180, unite: "pièce", cat: "Cuir", stock: 25, image: "https://images.unsplash.com/photo-1624222247344-550fb60583dc?w=500&q=85&auto=format&fit=crop" },
+    ],
+    offresB2B: [
+      { label: "Boutique hôtel (lot démarrage)", prix: 8500, desc: "Sélection 30 pièces pour boutique hôtel ou riad" },
+      { label: "Cadeau VIP personnalisé", prix: 650, desc: "Babouches brodées au nom de l'établissement" },
+      { label: "Visite tannerie + atelier", prix: 700, desc: "Expérience immersive pour groupes touristiques" },
+    ],
+    avisListe: [
+      { nom: "Sofitel Marrakech", type: "Hôtel 5★", note: 5, texte: "Nos cadeaux de bienvenue VIP viennent de cette coopérative.", date: "Avr 2025" },
+      { nom: "Luxury Morocco", type: "Tour-opérateur", note: 5, texte: "La visite tannerie est un must de nos circuits premium.", date: "Mars 2025" },
+    ]
+  },
+  {
+    id: 6, name: "Zellige & Bois Essaouira", ville: "Essaouira", region: "Marrakech-Safi", lat: 31.5085, lng: -9.7595,
+    secteur: "Bois Thuya & Zellige", certifiee: true, membres: 18, fondee: 1995,
+    rating: 4.9, avis: 78,
+    image: "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=800&q=85&auto=format&fit=crop",
+    cover: "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1400&q=85&auto=format&fit=crop",
+    tags: ["Thuya","Bois","Zellige","Décoration"],
+    story: "Le thuya d'Essaouira est un bois unique au monde, poussant uniquement dans la région de Mogador. Depuis 1995, 18 maîtres artisans sculptent ce bois précieux aux reflets dorés. Leurs œuvres ornent les palaces du monde entier et sont classées patrimoine artisanal national.",
+    contact: { tel: "+212 524 678 901", email: "thuya.essaouira@ebeldi.ma", adresse: "Médina d'Essaouira, Rue des artisans" },
+    produits: [
+      { id: 601, nom: "Boîte Thuya Sculptée", prix: 380, unite: "pièce", cat: "Bois", stock: 15, image: "https://images.unsplash.com/photo-1611486212557-88be5ff6f941?w=500&q=85&auto=format&fit=crop" },
+      { id: 602, nom: "Plateau Zellige", prix: 650, unite: "pièce", cat: "Décoration", stock: 8, image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=500&q=85&auto=format&fit=crop" },
+      { id: 603, nom: "Cadre Photo Thuya", prix: 220, unite: "pièce", cat: "Artisanat", stock: 22, image: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=500&q=85&auto=format&fit=crop" },
+    ],
+    offresB2B: [
+      { label: "Décoration chambre premium", prix: 5500, desc: "Boîtes thuya + cadres pour 10 chambres" },
+      { label: "Atelier sculpture bois", prix: 1100, desc: "Initiation au thuya pour groupes touristiques" },
+      { label: "Pièce décorative sur mesure", prix: 3200, desc: "Création unique pour lobby ou restaurant" },
+    ],
+    avisListe: [
+      { nom: "Hôtel Riad Mogador", type: "Hôtel 4★", note: 5, texte: "Nos chambres sont décorées avec leurs pièces. Magnifique.", date: "Avr 2025" },
+      { nom: "Essaouira Découverte", type: "Agence locale", note: 5, texte: "L'atelier thuya est le clou de nos visites.", date: "Mars 2025" },
+    ]
+  },
+];
+
+const partenairesTouristiques = [
+  { id: "t1", nom: "La Mamounia", type: "Hôtel 5★", ville: "Marrakech", image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&q=85&auto=format&fit=crop", besoins: ["Amenities","Décoration","Cadeaux VIP"], partenaire: true },
+  { id: "t2", nom: "Four Seasons Marrakech", type: "Hôtel 5★", ville: "Marrakech", image: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=600&q=85&auto=format&fit=crop", besoins: ["Spa","Restaurant","Boutique"], partenaire: true },
+  { id: "t3", nom: "Atlas Tours", type: "Tour-opérateur", ville: "Marrakech", image: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=600&q=85&auto=format&fit=crop", besoins: ["Ateliers","Circuits","Expériences"], partenaire: true },
+  { id: "t4", nom: "Riad Dar Zitoun", type: "Riad", ville: "Marrakech", image: "https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=600&q=85&auto=format&fit=crop", besoins: ["Décoration","Cadeaux","Vaisselle"], partenaire: true },
+  { id: "t5", nom: "Air Arabia", type: "Compagnie Aérienne", ville: "Agadir", image: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600&q=85&auto=format&fit=crop", besoins: ["Duty-free","Cadeaux"], partenaire: true },
+  { id: "t6", nom: "Maroc Authentique Tours", type: "Agence de voyage", ville: "Marrakech", image: "https://images.unsplash.com/photo-1488085061387-422e29b40080?w=600&q=85&auto=format&fit=crop", besoins: ["Circuits","Ateliers","Storytelling"], partenaire: true },
+];
+
+const secteurs = ["Tous", "Argan & Cosmétiques", "Tissage & Tapis", "Épices & Produits du terroir", "Poterie & Céramique", "Maroquinerie & Cuir", "Bois Thuya & Zellige"];
+
+// ─────────────────────────────────────────────
+// STYLES GLOBAUX
+// ─────────────────────────────────────────────
+const G = `
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--or:#c9a84c;--or-l:#e8d5a3;--or-d:#8b6914;--terra:#c4622d;--creme:#faf7f2;--dark:#1a1208;--vert:#4a6741;--sable:#e8dcc8}
+  body{background:var(--creme);font-family:'Cormorant Garamond',Georgia,serif}
+  .btn{border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;transition:all .3s;font-size:12px}
+  .btn-or{background:linear-gradient(135deg,var(--or),var(--or-d));color:#fff;padding:12px 28px}
+  .btn-or:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(201,168,76,.4)}
+  .btn-bord{background:transparent;color:var(--or);border:1.5px solid var(--or);padding:11px 27px}
+  .btn-bord:hover{background:var(--or);color:#fff}
+  .btn-dark{background:var(--dark);color:var(--or);padding:12px 28px}
+  .btn-dark:hover{background:#2d1f0a}
+  .card{background:#fff;box-shadow:0 4px 30px rgba(26,18,8,.08);transition:all .3s}
+  .card:hover{transform:translateY(-4px);box-shadow:0 15px 40px rgba(26,18,8,.15)}
+  .tag{display:inline-block;background:var(--or-l);color:var(--or-d);padding:3px 10px;font-family:'Montserrat',sans-serif;font-size:10px;letter-spacing:1px;font-weight:500}
+  .nav-l{cursor:pointer;font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--dark);transition:color .3s;padding:4px 0;position:relative}
+  .nav-l::after{content:'';position:absolute;bottom:0;left:0;width:0;height:1px;background:var(--or);transition:width .3s}
+  .nav-l:hover::after,.nav-l.active::after{width:100%}
+  .nav-l:hover,.nav-l.active{color:var(--or)}
+  .titre{font-size:clamp(28px,4vw,48px);font-weight:300;color:var(--dark);letter-spacing:2px}
+  .sous-titre{font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--or);margin-bottom:10px}
+  .orn{display:flex;align-items:center;gap:16px;margin:10px 0 28px}
+  .orn::before,.orn::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--or-l),transparent)}
+  input,textarea,select{font-family:'Montserrat',sans-serif;outline:none}
+  @keyframes fi{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes si{from{transform:translateX(100%)}to{transform:translateX(0)}}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  .fi{animation:fi .6s ease forwards}
+  .badge-cert{background:var(--vert);color:#fff;font-family:'Montserrat',sans-serif;font-size:9px;letter-spacing:1px;padding:3px 8px;font-weight:600}
+  .notif{position:fixed;top:20px;right:20px;z-index:9999;color:#fff;padding:14px 24px;font-family:'Montserrat',sans-serif;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.2);animation:si .3s ease}
+`;
+
+// ─────────────────────────────────────────────
+// APP PRINCIPALE
+// ─────────────────────────────────────────────
+export default function App() {
+  const [page, setPage] = useState("accueil");
+  const [coopSelectee, setCoopSelectee] = useState(null);
+  const [panier, setPanier] = useState([]);
+  const [showPanier, setShowPanier] = useState(false);
+  const [authModal, setAuthModal] = useState(null);
+  const [userType, setUserType] = useState(null);
+  const [connecte, setConnecte] = useState(false);
+  const [notif, setNotif] = useState(null);
+  const [filtreType, setFiltreType] = useState("Tous");
+  const [filtreSecteur, setFiltreSecteur] = useState("Tous");
+  const [recherche, setRecherche] = useState("");
+
+  const showNotif = (msg, type = "success") => {
+    setNotif({ msg, type });
+    setTimeout(() => setNotif(null), 3000);
+  };
+
+  const ajouterPanier = (produit, coop) => {
+    setPanier(prev => {
+      const ex = prev.find(i => i.id === produit.id);
+      if (ex) return prev.map(i => i.id === produit.id ? { ...i, qte: i.qte + 1 } : i);
+      return [...prev, { ...produit, qte: 1, coopNom: coop.name }];
+    });
+    showNotif(`${produit.nom} ajouté au panier`);
+  };
+
+  const retirerPanier = (id) => setPanier(prev => prev.filter(i => i.id !== id));
+  const majQte = (id, qte) => {
+    if (qte <= 0) return retirerPanier(id);
+    setPanier(prev => prev.map(i => i.id === id ? { ...i, qte } : i));
+  };
+
+  const totalPanier = panier.reduce((s, i) => s + i.prix * i.qte, 0);
+  const nbPanier = panier.reduce((s, i) => s + i.qte, 0);
+
+  const aller = (p, coop = null) => {
+    setPage(p);
+    if (coop) setCoopSelectee(coop);
+    window.scrollTo(0, 0);
+  };
+
+  const coopsFiltrees = cooperatives.filter(c => {
+    const mS = filtreSecteur === "Tous" || c.secteur === filtreSecteur;
+    const mR = recherche === "" || c.name.toLowerCase().includes(recherche.toLowerCase()) || c.ville.toLowerCase().includes(recherche.toLowerCase());
+    return mS && mR;
+  });
+
+  return (
+    <div style={{ fontFamily: "'Cormorant Garamond',Georgia,serif", background: "#faf7f2", minHeight: "100vh" }}>
+      <style>{G}</style>
+      {notif && <div className="notif" style={{ background: notif.type === "success" ? "#4a6741" : "#c0392b" }}>{notif.type === "success" ? "✓ " : "✗ "}{notif.msg}</div>}
+
+      <Navbar page={page} aller={aller} nbPanier={nbPanier} setShowPanier={setShowPanier} connecte={connecte} setAuthModal={setAuthModal} userType={userType} />
+
+      {page === "accueil"     && <Accueil aller={aller} />}
+      {page === "catalogue"   && <Catalogue coops={coopsFiltrees} secteurs={secteurs} filtreSecteur={filtreSecteur} setFiltreSecteur={setFiltreSecteur} recherche={recherche} setRecherche={setRecherche} aller={aller} />}
+      {page === "cooperative" && coopSelectee && <PageCoop coop={coopSelectee} ajouterPanier={ajouterPanier} aller={aller} showNotif={showNotif} />}
+      {page === "tourisme"    && <PageTourisme aller={aller} setAuthModal={setAuthModal} />}
+      {page === "partenaires" && <PagePartenaires partenaires={partenairesTouristiques} />}
+      {page === "abonnements" && <PageAbonnements showNotif={showNotif} setAuthModal={setAuthModal} />}
+      {page === "dashboard"   && <Dashboard userType={userType} />}
+      {page === "apropos"     && <PageAPropos />}
+
+      {showPanier && <Panier panier={panier} retirerPanier={retirerPanier} majQte={majQte} total={totalPanier} setShowPanier={setShowPanier} showNotif={showNotif} />}
+      {authModal  && <ModalAuth type={authModal} setAuthModal={setAuthModal} setConnecte={setConnecte} setUserType={setUserType} aller={aller} showNotif={showNotif} />}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// NAVBAR
+// ─────────────────────────────────────────────
+function Navbar({ page, aller, nbPanier, setShowPanier, connecte, setAuthModal, userType }) {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const h = () => setScrolled(window.scrollY > 50);
+    window.addEventListener("scroll", h);
+    return () => window.removeEventListener("scroll", h);
+  }, []);
+
+  return (
+    <nav style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 1000, background: scrolled ? "rgba(250,247,242,.97)" : "transparent", backdropFilter: scrolled ? "blur(10px)" : "none", borderBottom: scrolled ? "1px solid rgba(201,168,76,.2)" : "none", transition: "all .4s", padding: "0 5%" }}>
+      <div style={{ maxWidth: 1400, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", height: 72 }}>
+        {/* LOGO */}
+        <div onClick={() => aller("accueil")} style={{ cursor: "pointer" }}>
+          <div style={{ fontSize: 22, fontWeight: 700, color: "#1a1208", letterSpacing: 3 }}>e-<span style={{ color: "#c9a84c" }}>Beldi</span></div>
+          <div style={{ fontSize: 8, letterSpacing: 3, color: "#c9a84c", fontFamily: "'Montserrat',sans-serif" }}>MARRAKECH-SAFI · ARTISANAT BELDI</div>
+        </div>
+
+        {/* LIENS */}
+        <div style={{ display: "flex", gap: 28, alignItems: "center" }}>
+          {[["accueil","Accueil"],["catalogue","Catalogue"],["tourisme","Espace Tourisme"],["partenaires","Partenaires"],["abonnements","Abonnements"],["apropos","À Propos"]].map(([p,l]) => (
+            <span key={p} onClick={() => aller(p)} className={`nav-l${page===p?" active":""}`}>{l}</span>
+          ))}
+        </div>
+
+        {/* ACTIONS */}
+        <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+          {connecte && <span onClick={() => aller("dashboard")} className="nav-l">Dashboard</span>}
+          {!connecte ? (
+            <>
+              <button onClick={() => setAuthModal("login")} className="btn btn-bord" style={{ padding: "7px 18px", fontSize: 10 }}>Connexion</button>
+              <button onClick={() => setAuthModal("register")} className="btn btn-or" style={{ padding: "7px 18px", fontSize: 10 }}>S'inscrire</button>
+            </>
+          ) : (
+            <div style={{ width: 34, height: 34, borderRadius: "50%", background: "linear-gradient(135deg,#c9a84c,#8b6914)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 14, cursor: "pointer" }}>
+              {userType === "cooperative" ? "🏪" : userType === "tourisme" ? "🏨" : "👤"}
+            </div>
+          )}
+          <div onClick={() => setShowPanier(true)} style={{ position: "relative", cursor: "pointer", padding: 6 }}>
+            <span style={{ fontSize: 20 }}>🛒</span>
+            {nbPanier > 0 && <span style={{ position: "absolute", top: 0, right: 0, background: "#c9a84c", color: "#fff", borderRadius: "50%", width: 17, height: 17, fontSize: 9, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Montserrat',sans-serif", fontWeight: 700 }}>{nbPanier}</span>}
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+// ─────────────────────────────────────────────
+// QR CODE MODAL — Storytelling coopérative
+// ─────────────────────────────────────────────
+function QRModal({ coop, onClose }) {
+  const val = `e-Beldi | ${coop.name}\nRégion: ${coop.region}\nSecteur: ${coop.secteur}\nFondée: ${coop.fondee} | ${coop.membres} membres\n\n${coop.story}\n\nContact: ${coop.contact.email}`;
+  return (
+    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.75)", zIndex: 5000, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div onClick={e => e.stopPropagation()} style={{ background: "#fff", padding: "40px", maxWidth: 440, width: "90%", position: "relative" }}>
+        <button onClick={onClose} style={{ position: "absolute", top: 12, right: 16, background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#999" }}>✕</button>
+        <div className="sous-titre" style={{ textAlign: "center" }}>QR Code — Storytelling</div>
+        <h3 style={{ fontSize: 22, fontWeight: 400, color: "#1a1208", textAlign: "center", marginBottom: 20 }}>{coop.name}</h3>
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: 20, padding: 16, border: "2px solid #e8d5a3", background: "#faf7f2" }}>
+          <QRCodeSVG value={val} size={190} fgColor="#1a1208" bgColor="#faf7f2" level="M" />
+        </div>
+        <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#666", lineHeight: 1.8, marginBottom: 14 }}>{coop.story}</p>
+        <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#999", borderTop: "1px solid #f0ebe2", paddingTop: 12, display: "flex", justifyContent: "space-between" }}>
+          <span>📍 {coop.ville}</span>
+          <span>🗓 Fondée {coop.fondee}</span>
+          <span>👥 {coop.membres} membres</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// PAGE ACCUEIL
+// ─────────────────────────────────────────────
+function Accueil({ aller }) {
+  return (
+    <div>
+      {/* HERO */}
+      <div style={{ height: "100vh", position: "relative", overflow: "hidden" }}>
+        <div style={{ position: "absolute", inset: 0, background: "url('https://images.unsplash.com/photo-1548013146-72479768bada?w=1600&q=85&auto=format&fit=crop') center/cover", filter: "brightness(.5)" }} />
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg,rgba(26,18,8,.65) 0%,rgba(201,168,76,.1) 100%)" }} />
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 4, background: "linear-gradient(90deg,#c9a84c,#c4622d,#c9a84c)" }} />
+        <div style={{ position: "relative", zIndex: 2, height: "100%", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 20px" }}>
+          <div className="fi">
+            <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, letterSpacing: 6, color: "#c9a84c", marginBottom: 20 }}>✦ MARRAKECH-SAFI · ARTISANAT BELDI ✦</div>
+            <h1 style={{ fontSize: "clamp(40px,7vw,88px)", fontWeight: 300, color: "#fff", lineHeight: 1.1, marginBottom: 20, letterSpacing: 3 }}>
+              L'artisanat beldi<br/><span style={{ fontStyle: "italic", color: "#e8d5a3" }}>au cœur du tourisme</span>
+            </h1>
+            <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 14, color: "rgba(255,255,255,.8)", maxWidth: 580, margin: "0 auto 40px", lineHeight: 1.9 }}>
+              Plateforme d'intermédiation entre les coopératives artisanales certifiées de Marrakech-Safi et les entités touristiques — hôtels, riads, agences, tour-opérateurs.
+            </p>
+            <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
+              <button onClick={() => aller("catalogue")} className="btn btn-or" style={{ padding: "15px 38px", fontSize: 12 }}>Explorer le Catalogue</button>
+              <button onClick={() => aller("tourisme")} className="btn btn-bord" style={{ padding: "14px 37px", fontSize: 12, borderColor: "rgba(201,168,76,.7)", color: "#e8d5a3" }}>Espace Tourisme</button>
+            </div>
+          </div>
+        </div>
+        <div style={{ position: "absolute", bottom: 30, left: "50%", transform: "translateX(-50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+          <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 9, letterSpacing: 3, color: "rgba(255,255,255,.4)" }}>DÉCOUVRIR</div>
+          <div style={{ width: 1, height: 40, background: "linear-gradient(to bottom,rgba(201,168,76,.6),transparent)" }} />
+        </div>
+      </div>
+
+      {/* PROBLÉMATIQUE / SOLUTION */}
+      <div style={{ background: "#1a1208", padding: "80px 5%" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60 }}>
+          <div style={{ border: "1px solid rgba(201,168,76,.2)", padding: "40px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
+              <div style={{ width: 12, height: 12, background: "#c4622d" }} />
+              <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, letterSpacing: 3, color: "#c4622d", textTransform: "uppercase" }}>Problématique</span>
+            </div>
+            {["Les coopératives artisanales manquent de visibilité auprès des acteurs touristiques.","Les touristes reçoivent des produits standardisés, loin de l'authenticité locale.","Absence d'un lien structuré entre offre artisanale et demande touristique."].map((t,i) => (
+              <div key={i} style={{ display: "flex", gap: 12, marginBottom: 16 }}>
+                <span style={{ color: "#c4622d", fontSize: 16, flexShrink: 0, marginTop: 2 }}>•</span>
+                <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "rgba(255,255,255,.6)", lineHeight: 1.7 }}>{t}</p>
+              </div>
+            ))}
+          </div>
+          <div style={{ border: "1px solid rgba(201,168,76,.3)", padding: "40px", background: "rgba(201,168,76,.04)" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
+              <div style={{ width: 12, height: 12, background: "#c9a84c" }} />
+              <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, letterSpacing: 3, color: "#c9a84c", textTransform: "uppercase" }}>Solution e-Beldi</span>
+            </div>
+            {["Catalogue numérique des coopératives certifiées de Marrakech-Safi.","Mise en relation directe avec hôtels, riads et tour-opérateurs.","Branding & storytelling avec QR code pour chaque coopérative partenaire."].map((t,i) => (
+              <div key={i} style={{ display: "flex", gap: 12, marginBottom: 16 }}>
+                <span style={{ color: "#c9a84c", fontSize: 16, flexShrink: 0, marginTop: 2 }}>✓</span>
+                <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "rgba(255,255,255,.7)", lineHeight: 1.7 }}>{t}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* AXES STRATÉGIQUES */}
+      <div style={{ padding: "80px 5%", background: "#faf7f2" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto", textAlign: "center", marginBottom: 50 }}>
+          <div className="sous-titre">Axes Stratégiques — Phase 1</div>
+          <h2 className="titre">Marrakech-Safi</h2>
+          <div className="orn"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
+        </div>
+        <div style={{ maxWidth: 1200, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 24 }}>
+          {[
+            { icon: "🧶", label: "Artisanat", desc: "Coopératives de tissage, poterie, maroquinerie, zellige, argan…", color: "#c4622d" },
+            { icon: "📖", label: "Storytelling", desc: "Chaque coopérative reçoit une identité narrative et visuelle forte.", color: "#c9a84c" },
+            { icon: "🏨", label: "Tourisme", desc: "Intégration dans les offres des hôtels, circuits et expériences locales.", color: "#4a6741" },
+            { icon: "📱", label: "Digital", desc: "Application & tableau de bord pour coopératives et partenaires touristiques.", color: "#7a5c3e" },
+          ].map(ax => (
+            <div key={ax.label} style={{ background: "#fff", padding: "32px 24px", borderTop: `4px solid ${ax.color}`, boxShadow: "0 4px 20px rgba(0,0,0,.06)" }}>
+              <div style={{ fontSize: 36, marginBottom: 14 }}>{ax.icon}</div>
+              <h3 style={{ fontSize: 18, fontWeight: 500, color: "#1a1208", marginBottom: 10, fontFamily: "'Montserrat',sans-serif" }}>{ax.label}</h3>
+              <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#777", lineHeight: 1.7 }}>{ax.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* STATS */}
+      <div style={{ background: "linear-gradient(135deg,#1a1208,#2d1f0a)", padding: "60px 5%" }}>
+        <div style={{ maxWidth: 1000, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 40, textAlign: "center" }}>
+          {[["6","Coopératives certifiées"],["100+","Artisans partenaires"],["6","Entités touristiques"],["85%","Revenu direct artisans"]].map(([v,l]) => (
+            <div key={l}>
+              <div style={{ fontSize: 44, fontWeight: 300, color: "#c9a84c", marginBottom: 8 }}>{v}</div>
+              <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "rgba(255,255,255,.5)", letterSpacing: 2 }}>{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* COOPS EN VEDETTE */}
+      <div style={{ padding: "80px 5%", background: "#f5f1eb" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+          <div style={{ textAlign: "center", marginBottom: 50 }}>
+            <div className="sous-titre">Catalogue</div>
+            <h2 className="titre">Coopératives certifiées</h2>
+            <div className="orn"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 28 }}>
+            {cooperatives.slice(0,3).map(c => <CarteCoopMin key={c.id} coop={c} onClick={() => aller("cooperative", c)} />)}
+          </div>
+          <div style={{ textAlign: "center", marginTop: 40 }}>
+            <button onClick={() => aller("catalogue")} className="btn btn-or" style={{ padding: "14px 40px" }}>Voir tout le catalogue</button>
+          </div>
+        </div>
+      </div>
+
+      {/* CARTE INTERACTIVE */}
+      <CarteCooperatives aller={aller} />
+
+      {/* CTA TOURISME */}
+      <div style={{ background: "#1a1208", padding: "80px 5%", textAlign: "center" }}>
+        <div className="sous-titre" style={{ color: "#c9a84c" }}>Entités Touristiques</div>
+        <h2 className="titre" style={{ color: "#fff", marginBottom: 16 }}>Vous êtes hôtel, riad, agence ou guide ?</h2>
+        <div className="orn"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
+        <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 14, color: "rgba(255,255,255,.6)", maxWidth: 560, margin: "0 auto 36px", lineHeight: 1.9 }}>
+          Accédez au catalogue B2B des coopératives certifiées, commandez en gros, intégrez des ateliers artisanaux dans vos offres et offrez à vos clients une expérience beldi authentique.
+        </p>
+        <button onClick={() => aller("tourisme")} className="btn btn-or" style={{ padding: "15px 44px", fontSize: 13 }}>Accéder à l'Espace Tourisme</button>
+      </div>
+
+      <Footer aller={aller} />
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// CARTE INTERACTIVE — Coopératives Marrakech-Safi
+// ─────────────────────────────────────────────
+function FlyToMarker({ center }) {
+  const map = useMap();
+  useEffect(() => { map.flyTo(center, 10, { duration: 1.2 }); }, [center]);
+  return null;
+}
+
+function CarteCooperatives({ aller }) {
+  const [selected, setSelected] = useState(null);
+
+  return (
+    <div style={{ background: "#faf7f2", padding: "80px 0 0" }}>
+      <div style={{ textAlign: "center", padding: "0 5% 50px" }}>
+        <div className="sous-titre">Localisation</div>
+        <h2 className="titre">Coopératives sur la carte</h2>
+        <div className="orn"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
+        <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "#777", maxWidth: 560, margin: "0 auto" }}>
+          Toutes les coopératives certifiées de la région Marrakech-Safi. Cliquez sur un marqueur pour découvrir la coopérative.
+        </p>
+      </div>
+
+      <div style={{ display: "flex", gap: 0, height: 580 }}>
+        {/* LISTE LATÉRALE */}
+        <div style={{ width: 300, flexShrink: 0, overflowY: "auto", background: "#1a1208", display: "flex", flexDirection: "column" }}>
+          <div style={{ padding: "18px 20px", borderBottom: "1px solid rgba(201,168,76,.15)" }}>
+            <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, letterSpacing: 3, color: "#c9a84c" }}>MARRAKECH-SAFI</div>
+            <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "rgba(255,255,255,.5)", marginTop: 4 }}>{cooperatives.length} coopératives certifiées</div>
+          </div>
+          {cooperatives.map(c => (
+            <div key={c.id} onClick={() => setSelected(c)} style={{ padding: "16px 20px", borderBottom: "1px solid rgba(255,255,255,.05)", cursor: "pointer", background: selected?.id === c.id ? "rgba(201,168,76,.12)" : "transparent", borderLeft: selected?.id === c.id ? "3px solid #c9a84c" : "3px solid transparent", transition: "all .2s" }}>
+              <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+                <img src={c.image} alt={c.name} style={{ width: 46, height: 46, objectFit: "cover", flexShrink: 0 }} />
+                <div>
+                  <div style={{ fontSize: 14, fontWeight: 400, color: selected?.id === c.id ? "#e8d5a3" : "#fff", marginBottom: 2 }}>{c.name}</div>
+                  <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#c9a84c" }}>📍 {c.ville}</div>
+                  <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "rgba(255,255,255,.4)", marginTop: 2 }}>{c.secteur}</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* CARTE LEAFLET */}
+        <div style={{ flex: 1, position: "relative" }}>
+          <MapContainer
+            center={[31.0, -8.5]}
+            zoom={7}
+            style={{ width: "100%", height: "100%" }}
+            zoomControl={true}
+          >
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+            {selected && <FlyToMarker center={[selected.lat, selected.lng]} />}
+            {cooperatives.map(c => (
+              <Marker
+                key={c.id}
+                position={[c.lat, c.lng]}
+                icon={selected?.id === c.id ? goldIcon : new L.Icon.Default()}
+                eventHandlers={{ click: () => setSelected(c) }}
+              >
+                <Popup maxWidth={280}>
+                  <div style={{ fontFamily: "'Montserrat',sans-serif", padding: "4px 0" }}>
+                    <img src={c.image} alt={c.name} style={{ width: "100%", height: 120, objectFit: "cover", marginBottom: 10 }} />
+                    <div style={{ fontSize: 10, color: "#c9a84c", letterSpacing: 1, marginBottom: 4 }}>{c.secteur}</div>
+                    <div style={{ fontSize: 15, fontWeight: 600, color: "#1a1208", marginBottom: 4 }}>{c.name}</div>
+                    <div style={{ fontSize: 11, color: "#777", marginBottom: 6 }}>📍 {c.ville} · {c.membres} membres · Fondée {c.fondee}</div>
+                    <div style={{ display: "flex", gap: 2, marginBottom: 10 }}>
+                      {[...Array(5)].map((_,i) => <span key={i} style={{ color: i < Math.floor(c.rating) ? "#c9a84c" : "#ddd", fontSize: 12 }}>★</span>)}
+                      <span style={{ fontSize: 10, color: "#999", marginLeft: 4 }}>({c.avis})</span>
+                    </div>
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+                      {c.tags.slice(0,3).map(t => <span key={t} style={{ background: "#e8d5a3", color: "#8b6914", padding: "2px 8px", fontSize: 9, fontWeight: 600 }}>{t}</span>)}
+                    </div>
+                    <button
+                      onClick={() => aller("cooperative", c)}
+                      style={{ width: "100%", background: "linear-gradient(135deg,#c9a84c,#8b6914)", color: "#fff", border: "none", padding: "9px", fontFamily: "'Montserrat',sans-serif", fontSize: 10, fontWeight: 600, letterSpacing: 1.5, textTransform: "uppercase", cursor: "pointer" }}
+                    >
+                      Voir la Coopérative →
+                    </button>
+                  </div>
+                </Popup>
+              </Marker>
+            ))}
+          </MapContainer>
+
+          {/* LÉGENDE */}
+          <div style={{ position: "absolute", bottom: 20, right: 20, zIndex: 1000, background: "rgba(26,18,8,.9)", padding: "12px 16px", backdropFilter: "blur(8px)" }}>
+            <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 9, letterSpacing: 2, color: "#c9a84c", marginBottom: 8 }}>RÉGION MARRAKECH-SAFI</div>
+            {cooperatives.map(c => (
+              <div key={c.id} onClick={() => setSelected(c)} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5, cursor: "pointer" }}>
+                <div style={{ width: 8, height: 8, borderRadius: "50%", background: selected?.id === c.id ? "#c9a84c" : "rgba(255,255,255,.4)", flexShrink: 0 }} />
+                <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: selected?.id === c.id ? "#e8d5a3" : "rgba(255,255,255,.5)" }}>{c.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CarteCoopMin({ coop, onClick }) {
+  return (
+    <div className="card" onClick={onClick} style={{ overflow: "hidden", cursor: "pointer" }}>
+      <div style={{ height: 190, overflow: "hidden", position: "relative" }}>
+        <img src={coop.image} alt={coop.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        {coop.certifiee && <span className="badge-cert" style={{ position: "absolute", top: 10, left: 10 }}>✓ CERTIFIÉE</span>}
+      </div>
+      <div style={{ padding: "18px 20px" }}>
+        <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
+          {coop.tags.slice(0,2).map(t => <span key={t} className="tag">{t}</span>)}
+        </div>
+        <h4 style={{ fontSize: 18, fontWeight: 400, color: "#1a1208", marginBottom: 4 }}>{coop.name}</h4>
+        <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#999", marginBottom: 10 }}>📍 {coop.ville} · {coop.membres} membres</div>
+        <div style={{ display: "flex", gap: 2 }}>
+          {[...Array(5)].map((_,i) => <span key={i} style={{ color: i < Math.floor(coop.rating) ? "#c9a84c" : "#ddd", fontSize: 12 }}>★</span>)}
+          <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#999", marginLeft: 4 }}>({coop.avis})</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// CATALOGUE
+// ─────────────────────────────────────────────
+function Catalogue({ coops, secteurs, filtreSecteur, setFiltreSecteur, recherche, setRecherche, aller }) {
+  const [qrCoop, setQrCoop] = useState(null);
+  return (
+    <div style={{ paddingTop: 72, minHeight: "100vh" }}>
+      {qrCoop && <QRModal coop={qrCoop} onClose={() => setQrCoop(null)} />}
+      <div style={{ background: "#1a1208", padding: "70px 5%", textAlign: "center" }}>
+        <div className="sous-titre" style={{ color: "#c9a84c" }}>Marrakech-Safi</div>
+        <h1 className="titre" style={{ color: "#fff" }}>Catalogue des Coopératives</h1>
+        <div className="orn"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
+        <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "rgba(255,255,255,.6)", maxWidth: 560, margin: "0 auto" }}>
+          Toutes les coopératives artisanales certifiées de la région Marrakech-Safi. Cliquez sur ▣ pour scanner l'histoire de chaque coopérative.
+        </p>
+      </div>
+
+      {/* FILTRES */}
+      <div style={{ background: "#f5f1eb", padding: "24px 5%", borderBottom: "1px solid #e8dcc8" }}>
+        <div style={{ maxWidth: 1400, margin: "0 auto", display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center" }}>
+          <input value={recherche} onChange={e => setRecherche(e.target.value)} placeholder="🔍 Rechercher une coopérative, ville…" style={{ flex: 1, minWidth: 220, padding: "11px 16px", border: "1px solid #e8dcc8", fontSize: 13, background: "#fff" }} />
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {secteurs.map(s => (
+              <button key={s} onClick={() => setFiltreSecteur(s)} className="btn" style={{ padding: "8px 16px", fontSize: 10, border: filtreSecteur === s ? "none" : "1px solid #c9a84c", background: filtreSecteur === s ? "linear-gradient(135deg,#c9a84c,#8b6914)" : "transparent", color: filtreSecteur === s ? "#fff" : "#c9a84c" }}>
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ maxWidth: 1400, margin: "0 auto", padding: "50px 5%" }}>
+        <div style={{ marginBottom: 20, fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#999" }}>
+          {coops.length} coopérative{coops.length > 1 ? "s" : ""} trouvée{coops.length > 1 ? "s" : ""}
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(360px,1fr))", gap: 30 }}>
+          {coops.map(coop => (
+            <div key={coop.id} className="card" style={{ overflow: "hidden" }}>
+              <div style={{ height: 210, overflow: "hidden", position: "relative" }}>
+                <img src={coop.image} alt={coop.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                {coop.certifiee && <span className="badge-cert" style={{ position: "absolute", top: 10, left: 10 }}>✓ CERTIFIÉE</span>}
+                <button onClick={() => setQrCoop(coop)} style={{ position: "absolute", top: 10, right: 10, background: "rgba(26,18,8,.85)", border: "1px solid #c9a84c", color: "#c9a84c", padding: "6px 10px", fontFamily: "'Montserrat',sans-serif", fontSize: 10, cursor: "pointer", letterSpacing: 1 }}>▣ QR</button>
+              </div>
+              <div style={{ padding: "20px" }}>
+                <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
+                  {coop.tags.slice(0,3).map(t => <span key={t} className="tag">{t}</span>)}
+                </div>
+                <h4 style={{ fontSize: 20, fontWeight: 400, color: "#1a1208", marginBottom: 4 }}>{coop.name}</h4>
+                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#c9a84c", marginBottom: 4, letterSpacing: 1 }}>{coop.secteur}</div>
+                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#999", marginBottom: 12 }}>📍 {coop.ville} · {coop.membres} membres · Fondée {coop.fondee}</div>
+                <div style={{ display: "flex", gap: 2, marginBottom: 16 }}>
+                  {[...Array(5)].map((_,i) => <span key={i} style={{ color: i < Math.floor(coop.rating) ? "#c9a84c" : "#ddd", fontSize: 12 }}>★</span>)}
+                  <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#999", marginLeft: 4 }}>({coop.avis} avis)</span>
+                </div>
+                <div style={{ display: "flex", gap: 10 }}>
+                  <button onClick={() => aller("cooperative", coop)} className="btn btn-or" style={{ flex: 1, padding: "10px" }}>Voir la Coopérative</button>
+                  <button onClick={() => setQrCoop(coop)} className="btn btn-dark" style={{ padding: "10px 14px", fontSize: 16 }}>▣</button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <Footer aller={aller} />
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// PAGE COOPÉRATIVE
+// ─────────────────────────────────────────────
+function PageCoop({ coop, ajouterPanier, aller, showNotif }) {
+  const [onglet, setOnglet] = useState("produits");
+  const [catActive, setCatActive] = useState("Tous");
+  const [qrOpen, setQrOpen] = useState(false);
+  const [form, setForm] = useState({ nom: "", email: "", msg: "" });
+  const [envoye, setEnvoye] = useState(false);
+
+  const cats = ["Tous", ...new Set(coop.produits.map(p => p.cat))];
+  const prodsFiltres = coop.produits.filter(p => catActive === "Tous" || p.cat === catActive);
+
+  const envoyer = () => { setEnvoye(true); setForm({ nom: "", email: "", msg: "" }); setTimeout(() => setEnvoye(false), 4000); };
+
+  return (
+    <div style={{ paddingTop: 72 }}>
+      {qrOpen && <QRModal coop={coop} onClose={() => setQrOpen(false)} />}
+
+      {/* COVER */}
+      <div style={{ height: 480, position: "relative", overflow: "hidden" }}>
+        <img src={coop.cover} alt={coop.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom,rgba(0,0,0,.15) 0%,rgba(26,18,8,.88) 100%)" }} />
+        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "36px 5%" }}>
+          <div style={{ maxWidth: 1400, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 16 }}>
+            <div>
+              <button onClick={() => aller("catalogue")} style={{ background: "none", border: "none", color: "rgba(255,255,255,.5)", cursor: "pointer", fontFamily: "'Montserrat',sans-serif", fontSize: 10, letterSpacing: 2, marginBottom: 10 }}>← CATALOGUE</button>
+              {coop.certifiee && <div style={{ marginBottom: 10 }}><span className="badge-cert">✓ COOPÉRATIVE CERTIFIÉE — MARRAKECH-SAFI</span></div>}
+              <div style={{ display: "flex", gap: 6, marginBottom: 10, flexWrap: "wrap" }}>
+                {coop.tags.map(t => <span key={t} className="tag">{t}</span>)}
+              </div>
+              <h1 style={{ fontSize: "clamp(26px,4vw,50px)", fontWeight: 300, color: "#fff", letterSpacing: 2 }}>{coop.name}</h1>
+              <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#e8d5a3", marginTop: 8, letterSpacing: 2 }}>📍 {coop.ville} · {coop.secteur} · {coop.membres} membres · Fondée {coop.fondee}</div>
+            </div>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <button onClick={() => setQrOpen(true)} className="btn" style={{ background: "rgba(201,168,76,.15)", border: "1px solid #c9a84c", color: "#e8d5a3", padding: "11px 20px", fontSize: 11, display: "flex", alignItems: "center", gap: 8 }}>▣ QR Code Histoire</button>
+              <a href={`https://maps.google.com/?q=${coop.ville},Maroc`} target="_blank" rel="noreferrer" className="btn btn-or" style={{ textDecoration: "none", padding: "11px 20px", fontSize: 11 }}>📍 Google Maps</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ maxWidth: 1400, margin: "0 auto", padding: "0 5%" }}>
+        {/* HISTOIRE + VIDÉO */}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60, padding: "70px 0", alignItems: "start" }}>
+          <div>
+            <div className="sous-titre">Notre Histoire</div>
+            <h2 style={{ fontSize: 34, fontWeight: 300, color: "#1a1208", marginBottom: 20 }}>À Propos</h2>
+            <div className="orn"><span style={{ color: "#c9a84c", fontSize: 16 }}>✦</span></div>
+            <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "#555", lineHeight: 1.9, marginBottom: 20 }}>{coop.story}</p>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 24 }}>
+              {[["📍","Adresse",coop.contact.adresse],["📞","Téléphone",coop.contact.tel],["✉️","Email",coop.contact.email],["🗓","Fondée en",coop.fondee]].map(([ic,lb,vl]) => (
+                <div key={lb} style={{ padding: "14px", background: "#faf7f2", borderLeft: "3px solid #c9a84c" }}>
+                  <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 9, color: "#c9a84c", letterSpacing: 1, marginBottom: 4 }}>{ic} {lb}</div>
+                  <div style={{ fontSize: 13, color: "#1a1208" }}>{vl}</div>
+                </div>
+              ))}
+            </div>
+            <button onClick={() => setQrOpen(true)} className="btn btn-dark" style={{ display: "flex", alignItems: "center", gap: 10, padding: "13px 22px", fontSize: 11 }}>▣ Scanner le QR Code — Histoire complète</button>
+          </div>
+          <div>
+            <div className="sous-titre">Offres B2B — Entités Touristiques</div>
+            <h2 style={{ fontSize: 34, fontWeight: 300, color: "#1a1208", marginBottom: 20 }}>Nos Offres Partenaires</h2>
+            <div className="orn"><span style={{ color: "#c9a84c", fontSize: 16 }}>✦</span></div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              {coop.offresB2B.map((o, i) => (
+                <div key={i} style={{ background: "#fff", padding: "20px 24px", borderLeft: "4px solid #c9a84c", boxShadow: "0 2px 12px rgba(0,0,0,.06)" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
+                    <h4 style={{ fontSize: 15, fontWeight: 500, color: "#1a1208" }}>{o.label}</h4>
+                    <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 14, fontWeight: 700, color: "#c9a84c", whiteSpace: "nowrap", marginLeft: 12 }}>{o.prix} MAD</span>
+                  </div>
+                  <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#777", lineHeight: 1.6 }}>{o.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* ONGLETS */}
+        <div style={{ borderBottom: "1px solid rgba(201,168,76,.3)", display: "flex", gap: 0, marginBottom: 44 }}>
+          {[["produits","Produits"],["avis","Avis Partenaires"],["contact","Contact & Commande B2B"]].map(([t,l]) => (
+            <button key={t} onClick={() => setOnglet(t)} style={{ padding: "14px 28px", border: "none", background: "none", borderBottom: onglet === t ? "2px solid #c9a84c" : "2px solid transparent", color: onglet === t ? "#c9a84c" : "#666", fontFamily: "'Montserrat',sans-serif", fontSize: 11, letterSpacing: 2, textTransform: "uppercase", cursor: "pointer", transition: "all .3s" }}>{l}</button>
+          ))}
+        </div>
+
+        {onglet === "produits" && (
+          <div style={{ paddingBottom: 80 }}>
+            <div style={{ display: "flex", gap: 8, marginBottom: 36, flexWrap: "wrap" }}>
+              {cats.map(c => (
+                <button key={c} onClick={() => setCatActive(c)} className="btn" style={{ padding: "7px 18px", fontSize: 10, border: catActive === c ? "none" : "1px solid #c9a84c", background: catActive === c ? "linear-gradient(135deg,#c9a84c,#8b6914)" : "transparent", color: catActive === c ? "#fff" : "#c9a84c" }}>{c}</button>
+              ))}
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 28 }}>
+              {prodsFiltres.map(p => (
+                <div key={p.id} className="card" style={{ overflow: "hidden" }}>
+                  <div style={{ height: 190, overflow: "hidden" }}>
+                    <img src={p.image} alt={p.nom} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  </div>
+                  <div style={{ padding: "18px" }}>
+                    <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 9, color: "#c9a84c", letterSpacing: 1, marginBottom: 5 }}>{p.cat}</div>
+                    <h4 style={{ fontSize: 17, fontWeight: 400, color: "#1a1208", marginBottom: 10 }}>{p.nom}</h4>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                      <span style={{ fontSize: 20, fontWeight: 600, color: "#c9a84c" }}>{p.prix} MAD<span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#999", fontWeight: 400 }}>/{p.unite}</span></span>
+                      <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: p.stock > 10 ? "#4a6741" : "#c4622d" }}>{p.stock > 0 ? `${p.stock} en stock` : "Épuisé"}</span>
+                    </div>
+                    <button onClick={() => ajouterPanier(p, coop)} className="btn btn-or" style={{ width: "100%", padding: "10px" }} disabled={p.stock === 0}>{p.stock > 0 ? "Ajouter au Panier" : "Épuisé"}</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {onglet === "avis" && (
+          <div style={{ paddingBottom: 80 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(320px,1fr))", gap: 22 }}>
+              {coop.avisListe.map((a, i) => (
+                <div key={i} style={{ background: "#fff", padding: "26px", boxShadow: "0 4px 20px rgba(0,0,0,.06)" }}>
+                  <div style={{ display: "flex", gap: 2, marginBottom: 10 }}>
+                    {[...Array(5)].map((_,j) => <span key={j} style={{ color: j < a.note ? "#c9a84c" : "#ddd", fontSize: 15 }}>★</span>)}
+                  </div>
+                  <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "#555", lineHeight: 1.7, fontStyle: "italic", marginBottom: 14 }}>"{a.texte}"</p>
+                  <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #f0ebe2", paddingTop: 10 }}>
+                    <div>
+                      <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, fontWeight: 600, color: "#1a1208" }}>{a.nom}</div>
+                      <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#c9a84c" }}>{a.type}</div>
+                    </div>
+                    <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#999" }}>{a.date}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {onglet === "contact" && (
+          <div style={{ paddingBottom: 80, maxWidth: 680 }}>
+            <h3 style={{ fontSize: 26, fontWeight: 300, color: "#1a1208", marginBottom: 8 }}>Demande de Partenariat B2B</h3>
+            <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "#777", marginBottom: 24, lineHeight: 1.7 }}>Hôtel, riad, agence ou tour-opérateur ? Contactez directement cette coopérative pour une commande groupée ou un partenariat.</p>
+            {envoye && <div style={{ background: "#4a6741", color: "#fff", padding: "16px 20px", fontFamily: "'Montserrat',sans-serif", fontSize: 13, marginBottom: 20 }}>✓ Votre demande a été envoyée à {coop.name} !</div>}
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <input value={form.nom} onChange={e => setForm({...form, nom: e.target.value})} placeholder="Nom de votre établissement" style={{ padding: "13px 16px", border: "1px solid #e8dcc8", fontSize: 13 }} />
+              <input value={form.email} onChange={e => setForm({...form, email: e.target.value})} placeholder="Email professionnel" style={{ padding: "13px 16px", border: "1px solid #e8dcc8", fontSize: 13 }} />
+              <textarea value={form.msg} onChange={e => setForm({...form, msg: e.target.value})} placeholder="Décrivez votre besoin (quantités, type de partenariat, ateliers…)" rows={5} style={{ padding: "13px 16px", border: "1px solid #e8dcc8", fontSize: 13, resize: "vertical" }} />
+              <button onClick={envoyer} className="btn btn-or" style={{ alignSelf: "flex-start", padding: "13px 32px" }}>Envoyer la Demande</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// ESPACE TOURISME — Page dédiée aux entités touristiques
+// ─────────────────────────────────────────────
+function PageTourisme({ aller, setAuthModal }) {
+  const typesTourisme = [
+    { icon: "🏨", label: "Hôtels & Palaces", desc: "Amenities, décoration, boutique, cadeaux VIP, ateliers pour clients." },
+    { icon: "🏡", label: "Riads & Maisons d'hôtes", desc: "Vaisselle artisanale, décoration authentique, expériences beldi." },
+    { icon: "✈️", label: "Agences de voyage", desc: "Intégration d'ateliers artisanaux dans vos circuits touristiques." },
+    { icon: "🧭", label: "Guides & Tour-opérateurs", desc: "Visites de coopératives, expériences immersives, storytelling." },
+  ];
+  return (
+    <div style={{ paddingTop: 72, minHeight: "100vh" }}>
+      {/* HERO */}
+      <div style={{ background: "#1a1208", padding: "80px 5%", textAlign: "center", position: "relative", overflow: "hidden" }}>
+        <div style={{ position: "absolute", inset: 0, opacity: .04, backgroundImage: "repeating-linear-gradient(45deg,#c9a84c 0,#c9a84c 1px,transparent 0,transparent 50%)", backgroundSize: "20px 20px" }} />
+        <div style={{ position: "relative", zIndex: 1 }}>
+          <div className="sous-titre" style={{ color: "#c9a84c" }}>Entités Touristiques</div>
+          <h1 className="titre" style={{ color: "#fff", marginBottom: 16 }}>Espace Tourisme B2B</h1>
+          <div className="orn"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
+          <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 14, color: "rgba(255,255,255,.65)", maxWidth: 620, margin: "0 auto 36px", lineHeight: 1.9 }}>
+            e-Beldi connecte votre établissement aux coopératives artisanales certifiées de Marrakech-Safi. Offrez à vos clients une expérience beldi authentique — produits, ateliers, storytelling.
+          </p>
+          <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
+            <button onClick={() => aller("catalogue")} className="btn btn-or" style={{ padding: "14px 36px" }}>Voir le Catalogue</button>
+            <button onClick={() => setAuthModal("register")} className="btn btn-bord" style={{ padding: "13px 35px", borderColor: "rgba(201,168,76,.6)", color: "#e8d5a3" }}>Créer un Compte Tourisme</button>
+          </div>
+        </div>
+      </div>
+
+      {/* TYPES D'ENTITÉS */}
+      <div style={{ padding: "80px 5%", background: "#faf7f2" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto", textAlign: "center", marginBottom: 50 }}>
+          <div className="sous-titre">Qui peut rejoindre e-Beldi ?</div>
+          <h2 className="titre">Entités touristiques partenaires</h2>
+          <div className="orn"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
+        </div>
+        <div style={{ maxWidth: 1200, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 24 }}>
+          {typesTourisme.map(t => (
+            <div key={t.label} style={{ background: "#fff", padding: "32px 24px", textAlign: "center", boxShadow: "0 4px 20px rgba(0,0,0,.06)", borderTop: "4px solid #c9a84c" }}>
+              <div style={{ fontSize: 40, marginBottom: 14 }}>{t.icon}</div>
+              <h3 style={{ fontSize: 16, fontWeight: 600, color: "#1a1208", marginBottom: 10, fontFamily: "'Montserrat',sans-serif" }}>{t.label}</h3>
+              <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#777", lineHeight: 1.7 }}>{t.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* COMMENT ÇA MARCHE */}
+      <div style={{ background: "#f5f1eb", padding: "80px 5%" }}>
+        <div style={{ maxWidth: 1000, margin: "0 auto", textAlign: "center", marginBottom: 50 }}>
+          <div className="sous-titre">Processus</div>
+          <h2 className="titre">Comment ça marche ?</h2>
+          <div className="orn"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
+        </div>
+        <div style={{ maxWidth: 1000, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 0, position: "relative" }}>
+          <div style={{ position: "absolute", top: 28, left: "12.5%", right: "12.5%", height: 2, background: "linear-gradient(90deg,#c9a84c,#c4622d,#c9a84c)", zIndex: 0 }} />
+          {[["1","Inscrivez-vous","Créez votre compte entité touristique en 2 minutes."],["2","Explorez","Parcourez le catalogue des coopératives certifiées."],["3","Contactez","Envoyez une demande B2B directement à la coopérative."],["4","Partenariat","Intégrez l'artisanat beldi dans vos offres touristiques."]].map(([n,t,d]) => (
+            <div key={n} style={{ textAlign: "center", padding: "0 20px", position: "relative", zIndex: 1 }}>
+              <div style={{ width: 56, height: 56, background: "linear-gradient(135deg,#c9a84c,#8b6914)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px", fontFamily: "'Montserrat',sans-serif", fontSize: 20, fontWeight: 700, color: "#fff" }}>{n}</div>
+              <h4 style={{ fontSize: 15, fontWeight: 600, color: "#1a1208", marginBottom: 8, fontFamily: "'Montserrat',sans-serif" }}>{t}</h4>
+              <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#777", lineHeight: 1.7 }}>{d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* AVANTAGES */}
+      <div style={{ background: "#1a1208", padding: "80px 5%" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto", textAlign: "center", marginBottom: 50 }}>
+          <div className="sous-titre" style={{ color: "#c9a84c" }}>Pourquoi e-Beldi ?</div>
+          <h2 className="titre" style={{ color: "#fff" }}>Vos avantages</h2>
+          <div className="orn"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
+        </div>
+        <div style={{ maxWidth: 1200, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 24 }}>
+          {[
+            ["🎁","Produits authentiques certifiés","Tous nos produits sont issus de coopératives certifiées par le Ministère de l'Artisanat marocain."],
+            ["📖","Storytelling inclus","Chaque coopérative dispose d'une identité narrative et d'un QR code pour enrichir l'expérience client."],
+            ["🤝","Relation directe","Contactez directement les coopératives sans intermédiaire. 85% du prix va aux artisans."],
+            ["🚚","Livraison B2B","Livraisons groupées programmées selon vos besoins, avec facturation simplifiée."],
+            ["🎨","Personnalisation","Emballages à votre logo, produits sur mesure, ateliers adaptés à votre clientèle."],
+            ["📊","Tableau de bord","Suivez vos commandes, vos partenariats et l'impact social de vos achats en temps réel."],
+          ].map(([ic,t,d]) => (
+            <div key={t} style={{ background: "rgba(255,255,255,.04)", border: "1px solid rgba(201,168,76,.15)", padding: "28px 24px" }}>
+              <div style={{ fontSize: 32, marginBottom: 12 }}>{ic}</div>
+              <h4 style={{ fontSize: 15, fontWeight: 500, color: "#e8d5a3", marginBottom: 10, fontFamily: "'Montserrat',sans-serif" }}>{t}</h4>
+              <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "rgba(255,255,255,.5)", lineHeight: 1.7 }}>{d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* CTA */}
+      <div style={{ background: "linear-gradient(135deg,#c9a84c,#8b6914)", padding: "70px 5%", textAlign: "center" }}>
+        <h2 style={{ fontSize: 34, fontWeight: 300, color: "#fff", marginBottom: 14, letterSpacing: 2 }}>Rejoignez le réseau e-Beldi</h2>
+        <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "rgba(255,255,255,.85)", maxWidth: 500, margin: "0 auto 30px", lineHeight: 1.8 }}>Connectez votre établissement à l'artisanat beldi authentique de Marrakech-Safi.</p>
+        <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
+          <button onClick={() => setAuthModal("register")} style={{ background: "#fff", color: "#8b6914", border: "none", padding: "14px 38px", fontFamily: "'Montserrat',sans-serif", fontSize: 12, fontWeight: 600, letterSpacing: 2, cursor: "pointer" }}>S'INSCRIRE GRATUITEMENT</button>
+          <button onClick={() => aller("catalogue")} className="btn btn-bord" style={{ borderColor: "rgba(255,255,255,.7)", color: "#fff", padding: "13px 37px" }}>VOIR LE CATALOGUE</button>
+        </div>
+      </div>
+      <Footer aller={aller} />
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// PAGE PARTENAIRES
+// ─────────────────────────────────────────────
+function PagePartenaires({ partenaires }) {
+  return (
+    <div style={{ paddingTop: 72, minHeight: "100vh" }}>
+      <div style={{ background: "#1a1208", padding: "70px 5%", textAlign: "center" }}>
+        <div className="sous-titre" style={{ color: "#c9a84c" }}>Réseau</div>
+        <h1 className="titre" style={{ color: "#fff" }}>Nos Partenaires Touristiques</h1>
+        <div className="orn"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
+      </div>
+      <div style={{ maxWidth: 1400, margin: "0 auto", padding: "70px 5%" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: 28 }}>
+          {partenaires.map(p => (
+            <div key={p.id} className="card" style={{ overflow: "hidden" }}>
+              <img src={p.image} alt={p.nom} style={{ width: "100%", height: 170, objectFit: "cover" }} />
+              <div style={{ padding: "22px" }}>
+                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#c9a84c", letterSpacing: 2, marginBottom: 4 }}>{p.type}</div>
+                <h4 style={{ fontSize: 18, fontWeight: 400, color: "#1a1208", marginBottom: 4 }}>{p.nom}</h4>
+                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#999", marginBottom: 12 }}>📍 {p.ville}</div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {p.besoins.map(b => <span key={b} className="tag">{b}</span>)}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div style={{ background: "#1a1208", padding: "60px", textAlign: "center", marginTop: 60 }}>
+          <h2 style={{ fontSize: 32, fontWeight: 300, color: "#fff", marginBottom: 16 }}>Devenez Partenaire</h2>
+          <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "rgba(255,255,255,.6)", maxWidth: 500, margin: "0 auto 28px", lineHeight: 1.8 }}>Rejoignez le réseau e-Beldi et connectez votre établissement à l'artisanat authentique de Marrakech-Safi.</p>
+          <button className="btn btn-or" style={{ padding: "13px 36px" }}>Nous Contacter</button>
+        </div>
+      </div>
+      <Footer aller={() => {}} />
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// PAGE ABONNEMENTS
+// ─────────────────────────────────────────────
+const plans = {
+  cooperatives: [
+    { id: "c1", nom: "Starter", prix: 100, periode: "an", gradient: "linear-gradient(135deg,#e8d5a3,#c9a84c)", badge: null, desc: "Pour les coopératives qui débutent leur présence digitale.", features: ["Page coopérative certifiée","10 produits listés","QR Code storytelling","Carte interactive Marrakech-Safi","Formulaire contact B2B","Support email"] },
+    { id: "c2", nom: "Artisan Pro", prix: 250, periode: "an", gradient: "linear-gradient(135deg,#e8a87c,#c4622d)", badge: "Populaire", desc: "La solution complète pour développer vos ventes B2B touristiques.", features: ["Page coopérative certifiée","Produits illimités","QR Code storytelling avancé","Mise en avant catalogue","Offres B2B personnalisées","Badge Certifiée","Statistiques & rapports","Support prioritaire"] },
+  ],
+  tourisme: [
+    { id: "t1", nom: "Découverte", prix: 0, periode: "mois", gradient: "linear-gradient(135deg,#a8c4a2,#4a6741)", badge: "Gratuit", desc: "Explorez le catalogue des coopératives certifiées.", features: ["Accès catalogue complet","Demandes de contact","Commandes ponctuelles","Suivi commandes basique"] },
+    { id: "t2", nom: "Partenaire", prix: 500, periode: "mois", gradient: "linear-gradient(135deg,#e8d5a3,#8b6914)", badge: "Recommandé", desc: "Pour les établissements souhaitant un partenariat régulier.", features: ["Accès catalogue complet","Commandes groupées B2B","Prix grossiste (−15%)","Livraison programmée","Personnalisation emballage","Dashboard partenaire","Support dédié"] },
+    { id: "t3", nom: "Premium Atlas", prix: 1500, periode: "mois", gradient: "linear-gradient(135deg,#4a3520,#1a1208)", badge: "Exclusif", desc: "Pour les palaces et tour-opérateurs premium.", features: ["Tout Partenaire inclus","Prix grossiste (−30%)","Account manager dédié","Ateliers artisanaux sur mesure","Storytelling co-brandé","Visites coopératives VIP","Reporting impact social"] },
+  ],
 };
 
-// ============================================================
-// MAIN APP
-// ============================================================
-export default function App() {
-    const [page, setPage] = useState("home");
-    const [selectedCooperative, setSelectedCooperative] = useState(null);
-    const [userType, setUserType] = useState(null);
-    const [cart, setCart] = useState([]);
-    const [showCart, setShowCart] = useState(false);
-    const [showChatbot, setShowChatbot] = useState(false);
-    const [filterCategory, setFilterCategory] = useState("Tous");
-    const [searchQuery, setSearchQuery] = useState("");
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
-    const [authModal, setAuthModal] = useState(null);
-    const [notification, setNotification] = useState(null);
+function PageAbonnements({ showNotif, setAuthModal }) {
+  const [onglet, setOnglet] = useState("cooperatives");
+  const currentPlans = plans[onglet];
 
-    const showNotif = (msg, type = "success") => {
-        setNotification({ msg, type });
-        setTimeout(() => setNotification(null), 3000);
-    };
-
-    const addToCart = (product, cooperative) => {
-        setCart(prev => {
-            const existing = prev.find(i => i.id === product.id);
-            if (existing) return prev.map(i => i.id === product.id ? { ...i, qty: i.qty + 1 } : i);
-            return [...prev, { ...product, qty: 1, cooperativeName: cooperative.name }];
-        });
-        showNotif(`${product.name} ajouté au panier!`);
-    };
-
-    const removeFromCart = (id) => setCart(prev => prev.filter(i => i.id !== id));
-    const updateQty = (id, qty) => {
-        if (qty <= 0) return removeFromCart(id);
-        setCart(prev => prev.map(i => i.id === id ? { ...i, qty } : i));
-    };
-
-    const cartTotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
-    const cartCount = cart.reduce((s, i) => s + i.qty, 0);
-
-    const navigateTo = (p, coop = null) => {
-        setPage(p);
-        if (coop) setSelectedCooperative(coop);
-        window.scrollTo(0, 0);
-    };
-
-    const allCategories = ["Tous", ...new Set(cooperativesData.flatMap(c => c.categories))];
-
-    const filteredCoops = cooperativesData.filter(c => {
-        const matchCat = filterCategory === "Tous" || c.categories.includes(filterCategory);
-        const matchSearch = c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            c.region.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            c.categories.some(cat => cat.toLowerCase().includes(searchQuery.toLowerCase()));
-        return matchCat && matchSearch;
-    });
-
-    return (
-        <div style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", background: "#faf7f2", minHeight: "100vh" }}>
-            <style>{`
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        :root {
-          --gold: #c9a84c;
-          --gold-light: #e8d5a3;
-          --gold-dark: #8b6914;
-          --terracotta: #c4622d;
-          --cream: #faf7f2;
-          --dark: #1a1208;
-          --text: #3d2b1f;
-          --sand: #e8dcc8;
-          --green: #4a6741;
-        }
-        body { background: var(--cream); }
-        .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: white; border: none; padding: 12px 28px; cursor: pointer; font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; transition: all 0.3s; }
-        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(201,168,76,0.4); }
-        .btn-outline { background: transparent; color: var(--gold); border: 1px solid var(--gold); padding: 11px 27px; cursor: pointer; font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; transition: all 0.3s; }
-        .btn-outline:hover { background: var(--gold); color: white; }
-        .card-shadow { box-shadow: 0 4px 30px rgba(26,18,8,0.08); }
-        .section-title { font-size: clamp(28px, 4vw, 48px); font-weight: 300; color: var(--dark); letter-spacing: 2px; }
-        .section-subtitle { font-family: 'Montserrat', sans-serif; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
-        .ornament { display: flex; align-items: center; gap: 16px; margin: 12px 0 32px; }
-        .ornament::before, .ornament::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-light), transparent); }
-        .star { color: var(--gold); }
-        input, textarea, select { font-family: 'Montserrat', sans-serif; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
-        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-        @keyframes shimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
-        .fade-in { animation: fadeIn 0.6s ease forwards; }
-        .map-pin { cursor: pointer; transition: all 0.3s; }
-        .map-pin:hover { transform: scale(1.3); }
-        .product-card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(26,18,8,0.15); }
-        .nav-link { cursor: pointer; font-family: 'Montserrat', sans-serif; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--dark); transition: color 0.3s; padding: 4px 0; position: relative; }
-        .nav-link::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px; background: var(--gold); transition: width 0.3s; }
-        .nav-link:hover::after { width: 100%; }
-        .nav-link:hover { color: var(--gold); }
-        .tag { display: inline-block; background: var(--gold-light); color: var(--gold-dark); padding: 4px 12px; font-family: 'Montserrat', sans-serif; font-size: 11px; letter-spacing: 1px; font-weight: 500; }
-        .plan-card { transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        .plan-card:hover { transform: translateY(-8px); }
-        .check-yes { color: #4a6741; font-size: 14px; }
-        .check-no { color: #ccc; font-size: 14px; }
-        scrollbar-width: thin;
-      `}</style>
-
-            {notification && (
-                <div style={{ position: "fixed", top: 20, right: 20, zIndex: 9999, background: notification.type === "success" ? "#4a6741" : "#c0392b", color: "white", padding: "14px 24px", fontFamily: "'Montserrat', sans-serif", fontSize: 13, boxShadow: "0 8px 30px rgba(0,0,0,0.2)", animation: "slideIn 0.3s ease" }}>
-                    {notification.type === "success" ? "✓ " : "✗ "}{notification.msg}
-                </div>
-            )}
-
-            <Navbar page={page} navigateTo={navigateTo} cartCount={cartCount} setShowCart={setShowCart} isLoggedIn={isLoggedIn} setAuthModal={setAuthModal} userType={userType} />
-
-            {page === "home" && <HomePage navigateTo={navigateTo} />}
-            {page === "map" && <MapPage cooperatives={filteredCoops} allCategories={allCategories} filterCategory={filterCategory} setFilterCategory={setFilterCategory} searchQuery={searchQuery} setSearchQuery={setSearchQuery} navigateTo={navigateTo} />}
-            {page === "cooperative" && selectedCooperative && <CooperativePage coop={selectedCooperative} addToCart={addToCart} navigateTo={navigateTo} showNotif={showNotif} />}
-            {page === "packages" && <PackagesPage packages={packagesData} addToCart={addToCart} />}
-            {page === "visibility" && <VisibilityPage clients={visibilityClients} />}
-            {page === "about" && <AboutPage />}
-            {page === "dashboard" && <CooperativeDashboard />}
-            {page === "subscriptions" && <SubscriptionsPage showNotif={showNotif} setAuthModal={setAuthModal} />}
-
-            {showCart && <CartPanel cart={cart} removeFromCart={removeFromCart} updateQty={updateQty} cartTotal={cartTotal} setShowCart={setShowCart} showNotif={showNotif} />}
-            <Chatbot show={showChatbot} setShow={setShowChatbot} faq={faqData} />
-            {authModal && <AuthModal type={authModal} setAuthModal={setAuthModal} setIsLoggedIn={setIsLoggedIn} setUserType={setUserType} navigateTo={navigateTo} showNotif={showNotif} />}
+  return (
+    <div style={{ paddingTop: 72, minHeight: "100vh" }}>
+      <div style={{ background: "#1a1208", padding: "70px 5%", textAlign: "center" }}>
+        <div className="sous-titre" style={{ color: "#c9a84c" }}>Plans & Tarifs</div>
+        <h1 className="titre" style={{ color: "#fff" }}>Abonnements e-Beldi</h1>
+        <div className="orn"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
+        <div style={{ display: "flex", justifyContent: "center", gap: 14, marginTop: 30, flexWrap: "wrap" }}>
+          {[["cooperatives","🏪 Coopératives"],["tourisme","🏨 Entités Touristiques"]].map(([k,l]) => (
+            <button key={k} onClick={() => setOnglet(k)} className="btn" style={{ padding: "13px 28px", border: `2px solid ${onglet===k?"#c9a84c":"rgba(201,168,76,.3)"}`, background: onglet===k?"rgba(201,168,76,.15)":"transparent", color: onglet===k?"#e8d5a3":"rgba(255,255,255,.5)", fontSize: 12 }}>{l}</button>
+          ))}
         </div>
-    );
-}
+      </div>
 
-// ============================================================
-// NAVBAR — added "Abonnements" link
-// ============================================================
-function Navbar({ page, navigateTo, cartCount, setShowCart, isLoggedIn, setAuthModal, userType }) {
-    const [scrolled, setScrolled] = useState(false);
-
-    useEffect(() => {
-        const h = () => setScrolled(window.scrollY > 50);
-        window.addEventListener("scroll", h);
-        return () => window.removeEventListener("scroll", h);
-    }, []);
-
-    return (
-        <nav style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 1000, background: scrolled ? "rgba(250,247,242,0.97)" : "transparent", backdropFilter: scrolled ? "blur(10px)" : "none", borderBottom: scrolled ? "1px solid rgba(201,168,76,0.2)" : "none", transition: "all 0.4s", padding: "0 5%" }}>
-            <div style={{ maxWidth: 1400, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", height: 75 }}>
-                <div onClick={() => navigateTo("home")} style={{ cursor: "pointer", display: "flex", flexDirection: "column" }}>
-                    <div style={{ fontSize: 22, fontWeight: 600, color: "#1a1208", letterSpacing: 3 }}>E-<span style={{ color: "#c9a84c" }}>Beldi</span></div>
-                    <div style={{ fontSize: 9, letterSpacing: 4, color: "#c9a84c", fontFamily: "'Montserrat',sans-serif", fontWeight: 400 }}>Le Maroc authentique, raconté par ses femmes.</div>
-                </div>
-
-                <div style={{ display: "flex", gap: 28, alignItems: "center" }}>
-                    {[["home","Accueil"],["map","Explorer"],["packages","Coffrets"],["subscriptions","Abonnements"],["visibility","Partenaires"],["about","À Propos"]].map(([p,l]) => (
-                        <span key={p} onClick={() => navigateTo(p)} className="nav-link" style={{ color: page === p ? "#c9a84c" : undefined }}>
-                            {l}
-                        </span>
-                    ))}
-                </div>
-
-                <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-                    {isLoggedIn && userType === "cooperative" && (
-                        <span onClick={() => navigateTo("dashboard")} className="nav-link">Dashboard</span>
-                    )}
-                    {!isLoggedIn ? (
-                        <>
-                            <button onClick={() => setAuthModal("login")} className="btn-outline" style={{ padding: "8px 20px", fontSize: 11 }}>Connexion</button>
-                            <button onClick={() => setAuthModal("register")} className="btn-gold" style={{ padding: "8px 20px", fontSize: 11 }}>S'inscrire</button>
-                        </>
-                    ) : (
-                        <div style={{ width: 36, height: 36, borderRadius: "50%", background: "linear-gradient(135deg,#c9a84c,#8b6914)", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontSize: 14, cursor: "pointer" }}>
-                            {userType === "cooperative" ? "🏪" : "👤"}
-                        </div>
-                    )}
-                    <div onClick={() => setShowCart(true)} style={{ position: "relative", cursor: "pointer", padding: 8 }}>
-                        <span style={{ fontSize: 20 }}>🛒</span>
-                        {cartCount > 0 && (
-                            <span style={{ position: "absolute", top: 0, right: 0, background: "#c9a84c", color: "white", borderRadius: "50%", width: 18, height: 18, fontSize: 10, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Montserrat',sans-serif", fontWeight: 600 }}>
-                                {cartCount}
-                            </span>
-                        )}
+      <div style={{ background: "#faf7f2", padding: "70px 5%" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: `repeat(${currentPlans.length},1fr)`, gap: 28 }}>
+          {currentPlans.map(plan => (
+            <div key={plan.id} style={{ background: "#fff", display: "flex", flexDirection: "column", border: plan.badge === "Populaire" || plan.badge === "Recommandé" ? "2px solid #c9a84c" : "1px solid #e8dcc8", boxShadow: plan.badge === "Populaire" || plan.badge === "Recommandé" ? "0 20px 60px rgba(201,168,76,.2)" : "0 4px 20px rgba(0,0,0,.06)", position: "relative", overflow: "hidden" }}>
+              {plan.badge && <div style={{ position: "absolute", top: 0, right: 0, background: plan.badge === "Exclusif" ? "#1a1208" : plan.badge === "Gratuit" ? "#4a6741" : "linear-gradient(135deg,#c9a84c,#8b6914)", color: "#fff", padding: "5px 14px", fontFamily: "'Montserrat',sans-serif", fontSize: 9, fontWeight: 700, letterSpacing: 2 }}>{plan.badge}</div>}
+              <div style={{ padding: "32px 28px 24px", background: plan.gradient }}>
+                <h3 style={{ fontSize: 22, fontWeight: 400, color: "#1a1208", marginBottom: 4 }}>{plan.nom}</h3>
+                <div style={{ display: "flex", alignItems: "flex-end", gap: 4, marginTop: 16 }}>
+                  {plan.prix === 0 ? <span style={{ fontSize: 36, fontWeight: 600, color: "#1a1208" }}>Gratuit</span> : <>
+                    <span style={{ fontSize: 36, fontWeight: 600, color: "#1a1208" }}>{plan.prix}</span>
+                    <div style={{ paddingBottom: 5 }}>
+                      <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "rgba(26,18,8,.6)", fontWeight: 600 }}>MAD</div>
+                      <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 9, color: "rgba(26,18,8,.4)" }}>/{plan.periode}</div>
                     </div>
+                  </>}
                 </div>
-            </div>
-        </nav>
-    );
-}
-
-// ============================================================
-// SUBSCRIPTIONS PAGE — NEW COMPONENT
-// ============================================================
-function SubscriptionsPage({ showNotif, setAuthModal }) {
-    const [activeTab, setActiveTab] = useState("cooperatives");
-    const [billingPeriod, setBillingPeriod] = useState("monthly"); // monthly | annual
-    const [selectedPlan, setSelectedPlan] = useState(null);
-
-    const tabs = [
-        { id: "cooperatives", label: "Coopératives", icon: "🏪", desc: "Pour les artisanes & coopératives" },
-        { id: "particuliers", label: "Particuliers", icon: "🛒", desc: "Pour les acheteurs individuels" },
-        { id: "hospitality", label: "Hôtels & Spas", icon: "🏨", desc: "Pour les établissements professionnels" },
-    ];
-
-    const getPrice = (plan) => {
-        if (plan.price === 0) return 0;
-        // Cooperative plans are fixed annual — always show as-is
-        if (plan.period === "an") return plan.price;
-        if (billingPeriod === "annual") return Math.round(plan.price * 10); // 2 months free
-        return plan.price;
-    };
-
-    const handleChoosePlan = (plan) => {
-        setSelectedPlan(plan.id);
-        showNotif(`Plan "${plan.name}" sélectionné ! Veuillez vous connecter pour continuer.`);
-        setTimeout(() => setAuthModal("register"), 1500);
-    };
-
-    const currentPlans = subscriptionPlans[activeTab];
-
-    return (
-        <div style={{ paddingTop: 75, minHeight: "100vh" }}>
-            {/* HERO */}
-            <div style={{ background: "#1a1208", padding: "80px 5% 100px", textAlign: "center", position: "relative", overflow: "hidden" }}>
-                {/* Decorative pattern */}
-                <div style={{ position: "absolute", inset: 0, opacity: 0.04, backgroundImage: "repeating-linear-gradient(45deg, #c9a84c 0, #c9a84c 1px, transparent 0, transparent 50%)", backgroundSize: "20px 20px" }} />
-
-                <div style={{ position: "relative", zIndex: 1 }}>
-                    <div className="section-subtitle" style={{ color: "#c9a84c" }}>Plans & Tarifs</div>
-                    <h1 className="section-title" style={{ color: "white", marginBottom: 16 }}>Nos Abonnements</h1>
-                    <div className="ornament"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
-                    <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 14, color: "rgba(255,255,255,0.6)", maxWidth: 600, margin: "0 auto 40px", lineHeight: 1.8 }}>
-                        Que vous soyez artisane, particulier ou établissement hôtelier, nous avons le plan idéal pour vous connecter à l'artisanat marocain authentique.
-                    </p>
-
-                    {/* BILLING TOGGLE */}
-                    <div style={{ display: "inline-flex", background: "rgba(255,255,255,0.08)", borderRadius: 0, border: "1px solid rgba(201,168,76,0.3)", overflow: "hidden", marginBottom: 8 }}>
-                        {[["monthly","Mensuel"],["annual","Annuel"]].map(([val, label]) => (
-                            <button key={val} onClick={() => setBillingPeriod(val)} style={{ padding: "10px 28px", border: "none", background: billingPeriod === val ? "linear-gradient(135deg,#c9a84c,#8b6914)" : "transparent", color: billingPeriod === val ? "white" : "rgba(255,255,255,0.5)", fontFamily: "'Montserrat',sans-serif", fontSize: 12, letterSpacing: 2, cursor: "pointer", transition: "all 0.3s" }}>
-                                {label}
-                            </button>
-                        ))}
-                    </div>
-                    {billingPeriod === "annual" && (
-                        <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#c9a84c", letterSpacing: 2, marginBottom: 0 }}>
-                            🎁 2 MOIS OFFERTS AVEC L'ABONNEMENT ANNUEL
-                        </div>
-                    )}
-                </div>
-
-                {/* TAB SELECTOR — overlapping bottom */}
-                <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 50, position: "relative", zIndex: 2, flexWrap: "wrap" }}>
-                    {tabs.map(tab => (
-                        <button key={tab.id} onClick={() => setActiveTab(tab.id)} style={{ padding: "16px 28px", border: `2px solid ${activeTab === tab.id ? "#c9a84c" : "rgba(201,168,76,0.25)"}`, background: activeTab === tab.id ? "rgba(201,168,76,0.15)" : "rgba(255,255,255,0.04)", color: activeTab === tab.id ? "#e8d5a3" : "rgba(255,255,255,0.5)", fontFamily: "'Montserrat',sans-serif", fontSize: 12, letterSpacing: 2, cursor: "pointer", transition: "all 0.3s", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, minWidth: 180 }}>
-                            <span style={{ fontSize: 24 }}>{tab.icon}</span>
-                            <span style={{ fontWeight: 600 }}>{tab.label}</span>
-                            <span style={{ fontSize: 10, opacity: 0.7, fontWeight: 400 }}>{tab.desc}</span>
-                        </button>
-                    ))}
-                </div>
-            </div>
-
-            {/* PLANS GRID */}
-            <div style={{ background: "#faf7f2", padding: "80px 5%" }}>
-                <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-                    <div style={{ display: "grid", gridTemplateColumns: `repeat(${currentPlans.length}, 1fr)`, gap: 30, alignItems: "stretch" }}>
-                        {currentPlans.map((plan, idx) => (
-                            <PlanCard
-                                key={plan.id}
-                                plan={plan}
-                                price={getPrice(plan)}
-                                billingPeriod={billingPeriod}
-                                isSelected={selectedPlan === plan.id}
-                                onChoose={() => handleChoosePlan(plan)}
-                                isPopular={!!plan.badge && plan.badge !== "Gratuit" && plan.badge !== "Exclusif"}
-                            />
-                        ))}
-                    </div>
-
-                    {/* CATEGORY SPECIFIC INFO */}
-                    {activeTab === "cooperatives" && (
-                        <div style={{ marginTop: 60, background: "white", padding: "40px 48px", borderLeft: "4px solid #c9a84c", boxShadow: "0 4px 30px rgba(0,0,0,0.06)" }}>
-                            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 40 }}>
-                                <div>
-                                    <h3 style={{ fontSize: 22, fontWeight: 400, color: "#1a1208", marginBottom: 12 }}>🌿 Pourquoi nous rejoindre ?</h3>
-                                    <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "#666", lineHeight: 1.9 }}>
-                                        En rejoignant E-beldi, votre coopérative accède à une clientèle nationale et internationale. Vous gardez <strong style={{ color: "#c9a84c" }}>85% des revenus</strong> de chaque vente. Nos équipes vous accompagnent pour créer votre page et optimiser votre visibilité.
-                                    </p>
-                                </div>
-                                <div>
-                                    <h3 style={{ fontSize: 22, fontWeight: 400, color: "#1a1208", marginBottom: 12 }}>📋 Comment s'inscrire ?</h3>
-                                    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                                        {["Créez votre compte coopérative", "Choisissez votre plan d'abonnement", "Soumettez vos documents de certification", "Notre équipe valide et active votre page sous 48h"].map((step, i) => (
-                                            <div key={i} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-                                                <div style={{ width: 24, height: 24, background: "linear-gradient(135deg,#c9a84c,#8b6914)", color: "white", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Montserrat',sans-serif", fontSize: 11, fontWeight: 700, flexShrink: 0 }}>{i + 1}</div>
-                                                <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "#555", paddingTop: 3 }}>{step}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    {activeTab === "hospitality" && (
-                        <div style={{ marginTop: 60 }}>
-                            <div style={{ textAlign: "center", marginBottom: 40 }}>
-                                <div className="section-subtitle">Services sur mesure</div>
-                                <h2 style={{ fontSize: 32, fontWeight: 300, color: "#1a1208" }}>Ce que nous offrons aux établissements</h2>
-                            </div>
-                            <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 24 }}>
-                                {[
-                                    ["🎁","Emballage Personnalisé","Packaging à votre image avec logo et couleurs de votre établissement"],
-                                    ["🚚","Livraison Programmée","Livraisons régulières selon vos besoins, directement en stock ou en chambre"],
-                                    ["👩‍🎨","Ateliers Artisanaux","Organisez des ateliers de découverte pour vos clients dans nos coopératives"],
-                                    ["📊","Reporting Mensuel","Rapport détaillé sur vos approvisionnements et l'impact social de vos achats"],
-                                ].map(([icon, title, desc]) => (
-                                    <div key={title} style={{ background: "white", padding: "28px 24px", textAlign: "center", boxShadow: "0 4px 20px rgba(0,0,0,0.06)", borderTop: "3px solid #c9a84c" }}>
-                                        <div style={{ fontSize: 36, marginBottom: 12 }}>{icon}</div>
-                                        <h4 style={{ fontSize: 16, fontWeight: 500, color: "#1a1208", marginBottom: 10 }}>{title}</h4>
-                                        <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#777", lineHeight: 1.7 }}>{desc}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-
-                    {activeTab === "particuliers" && (
-                        <div style={{ marginTop: 60, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 24 }}>
-                            {[
-                                ["💛","Soutien Direct","Chaque achat va directement à l'artisane. Pas d'intermédiaire abusif."],
-                                ["🌱","Impact Positif","Vous contribuez à l'autonomisation économique des femmes rurales marocaines."],
-                                ["🎯","Authenticité Garantie","Tous nos produits sont certifiés et fabriqués selon les méthodes traditionnelles."],
-                            ].map(([icon, title, desc]) => (
-                                <div key={title} style={{ background: "white", padding: "28px", display: "flex", gap: 16, boxShadow: "0 4px 20px rgba(0,0,0,0.06)" }}>
-                                    <div style={{ fontSize: 32, flexShrink: 0 }}>{icon}</div>
-                                    <div>
-                                        <h4 style={{ fontSize: 17, fontWeight: 400, color: "#1a1208", marginBottom: 8 }}>{title}</h4>
-                                        <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#777", lineHeight: 1.7 }}>{desc}</p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </div>
-            </div>
-
-            {/* FAQ */}
-            <div style={{ background: "#1a1208", padding: "80px 5%" }}>
-                <div style={{ maxWidth: 900, margin: "0 auto" }}>
-                    <div style={{ textAlign: "center", marginBottom: 50 }}>
-                        <div className="section-subtitle" style={{ color: "#c9a84c" }}>Questions Fréquentes</div>
-                        <h2 className="section-title" style={{ color: "white" }}>FAQ Abonnements</h2>
-                        <div className="ornament"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
-                    </div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                        {[
-                            ["Puis-je changer de plan ?", "Oui, vous pouvez upgrader ou downgrader votre plan à tout moment. Le changement prend effet au prochain cycle de facturation."],
-                            ["Y a-t-il une période d'essai ?", "Oui! Chaque plan payant bénéficie d'un essai gratuit de 14 jours, sans carte bancaire requise."],
-                            ["Comment se passe la facturation annuelle ?", "Avec l'abonnement annuel, vous payez 10 mois et bénéficiez de 2 mois offerts. La facturation se fait en une seule fois."],
-                            ["Les établissements peuvent-ils personnaliser les produits ?", "Oui, les plans Prestige et Signature pour les établissements incluent la personnalisation complète des emballages et produits."],
-                            ["Comment résilier ?", "Vous pouvez résilier à tout moment depuis votre espace membre. L'accès reste actif jusqu'à la fin de la période payée."],
-                        ].map(([q, a], i) => (
-                            <FaqItem key={i} q={q} a={a} />
-                        ))}
-                    </div>
-                </div>
-            </div>
-
-            {/* CTA */}
-            <div style={{ background: "linear-gradient(135deg, #c9a84c, #8b6914)", padding: "80px 5%", textAlign: "center" }}>
-                <h2 style={{ fontSize: 36, fontWeight: 300, color: "white", marginBottom: 16, letterSpacing: 2 }}>Prêt à rejoindre la communauté ?</h2>
-                <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 14, color: "rgba(255,255,255,0.8)", maxWidth: 500, margin: "0 auto 32px", lineHeight: 1.8 }}>
-                    Rejoignez des centaines de coopératives, particuliers et établissements qui font confiance à E-beldi.
-                </p>
-                <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
-                    <button onClick={() => setAuthModal("register")} style={{ background: "white", color: "#8b6914", border: "none", padding: "15px 40px", fontFamily: "'Montserrat',sans-serif", fontSize: 13, fontWeight: 600, letterSpacing: 2, cursor: "pointer", transition: "all 0.3s" }} onMouseOver={e => e.currentTarget.style.transform = "translateY(-2px)"} onMouseOut={e => e.currentTarget.style.transform = "none"}>
-                        COMMENCER GRATUITEMENT
-                    </button>
-                    <button style={{ background: "transparent", color: "white", border: "2px solid rgba(255,255,255,0.7)", padding: "14px 39px", fontFamily: "'Montserrat',sans-serif", fontSize: 13, letterSpacing: 2, cursor: "pointer" }}>
-                        NOUS CONTACTER
-                    </button>
-                </div>
-            </div>
-
-            <Footer navigateTo={() => {}} />
-        </div>
-    );
-}
-
-// ============================================================
-// PLAN CARD COMPONENT
-// ============================================================
-function PlanCard({ plan, price, billingPeriod, isSelected, onChoose, isPopular }) {
-    return (
-        <div className="plan-card" style={{ background: "white", display: "flex", flexDirection: "column", position: "relative", boxShadow: isPopular ? "0 20px 60px rgba(201,168,76,0.25)" : "0 4px 30px rgba(26,18,8,0.08)", border: isPopular ? "2px solid #c9a84c" : "1px solid rgba(232,220,200,0.8)", overflow: "hidden" }}>
-            {/* Popular badge */}
-            {plan.badge && (
-                <div style={{ position: "absolute", top: 0, right: 0, background: plan.badge === "Exclusif" ? "#1a1208" : plan.badge === "Gratuit" ? "#4a6741" : "linear-gradient(135deg,#c9a84c,#8b6914)", color: "white", padding: "6px 16px", fontFamily: "'Montserrat',sans-serif", fontSize: 10, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase" }}>
-                    {plan.badge}
-                </div>
-            )}
-
-            {/* Header */}
-            <div style={{ padding: "36px 32px 28px", background: plan.gradient, position: "relative" }}>
-                <div style={{ fontSize: 40, marginBottom: 12 }}>{plan.icon}</div>
-                <h3 style={{ fontSize: 26, fontWeight: 400, color: plan.id.includes("signature") || plan.id.includes("free") ? "white" : "#1a1208", letterSpacing: 1, marginBottom: 4 }}>{plan.name}</h3>
-                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, letterSpacing: 3, color: plan.id.includes("signature") ? "rgba(255,255,255,0.7)" : "rgba(26,18,8,0.5)", textTransform: "uppercase", marginBottom: 20 }}>{plan.nameAr}</div>
-
-                {/* Price */}
-                <div style={{ display: "flex", alignItems: "flex-end", gap: 4 }}>
-                    {price === 0 ? (
-                        <span style={{ fontSize: 42, fontWeight: 600, color: plan.id.includes("signature") ? "white" : "#1a1208", lineHeight: 1 }}>Gratuit</span>
-                    ) : (
-                        <>
-                            <span style={{ fontSize: 42, fontWeight: 600, color: plan.id.includes("signature") ? "white" : "#1a1208", lineHeight: 1 }}>{price}</span>
-                            <div style={{ paddingBottom: 6 }}>
-                                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: plan.id.includes("signature") ? "rgba(255,255,255,0.8)" : "rgba(26,18,8,0.6)", fontWeight: 600 }}>MAD</div>
-                                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: plan.id.includes("signature") ? "rgba(255,255,255,0.5)" : "rgba(26,18,8,0.4)" }}>/{plan.period === "an" ? "an" : billingPeriod === "annual" ? "an" : "mois"}</div>
-                            </div>
-                        </>
-                    )}
-                </div>
-                {plan.period === "an" && (
-                    <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: plan.id.includes("signature") ? "rgba(255,255,255,0.7)" : "rgba(26,18,8,0.5)", marginTop: 6, display: "flex", alignItems: "center", gap: 4 }}>
-                        <span style={{ color: "#4a6741", fontSize: 12 }}>✓</span> Tarif annuel fixe · sans engagement mensuel
-                    </div>
-                )}
-                {billingPeriod === "annual" && price > 0 && plan.period !== "an" && (
-                    <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: plan.id.includes("signature") ? "rgba(255,255,255,0.7)" : "rgba(26,18,8,0.5)", marginTop: 6 }}>
-                        soit {Math.round(price / 10)} MAD/mois · 2 mois offerts
-                    </div>
-                )}
-            </div>
-
-            {/* Description */}
-            <div style={{ padding: "20px 32px", borderBottom: "1px solid #f0ebe2" }}>
-                <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#777", lineHeight: 1.7 }}>{plan.description}</p>
-            </div>
-
-            {/* Features */}
-            <div style={{ padding: "24px 32px", flex: 1 }}>
-                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, letterSpacing: 2, color: "#c9a84c", textTransform: "uppercase", marginBottom: 16 }}>INCLUS</div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                    {plan.features.map((f, i) => (
-                        <div key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                            <span style={{ fontSize: 14, flexShrink: 0, marginTop: 1 }}>
-                                {f.included ? "✓" : "✗"}
-                            </span>
-                            <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: f.included ? "#333" : "#bbb", lineHeight: 1.4 }}>{f.label}</span>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-            {/* CTA */}
-            <div style={{ padding: "24px 32px" }}>
-                <button onClick={onChoose} style={{
-                    width: "100%", padding: "14px", border: "none",
-                    background: isPopular ? "linear-gradient(135deg,#c9a84c,#8b6914)" : plan.id.includes("signature") ? "#1a1208" : plan.id.includes("free") ? "transparent" : "transparent",
-                    color: isPopular ? "white" : plan.id.includes("free") ? "#4a6741" : "#1a1208",
-                    border: isPopular ? "none" : `2px solid ${plan.id.includes("free") ? "#4a6741" : plan.id.includes("signature") ? "#1a1208" : "#c9a84c"}`,
-                    fontFamily: "'Montserrat',sans-serif", fontSize: 12, fontWeight: 600, letterSpacing: 2, textTransform: "uppercase", cursor: "pointer", transition: "all 0.3s"
-                }}
-                    onMouseOver={e => { if (!isPopular) { e.currentTarget.style.background = plan.id.includes("signature") ? "#2d1f0a" : "#c9a84c"; e.currentTarget.style.color = "white"; e.currentTarget.style.borderColor = "transparent"; } }}
-                    onMouseOut={e => { if (!isPopular) { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = plan.id.includes("free") ? "#4a6741" : "#1a1208"; e.currentTarget.style.borderColor = plan.id.includes("free") ? "#4a6741" : plan.id.includes("signature") ? "#1a1208" : "#c9a84c"; } }}
-                >
-                    {price === 0 ? "Commencer Gratuitement" : plan.badge === "Exclusif" ? "Nous Contacter" : "Choisir ce Plan"}
+              </div>
+              <div style={{ padding: "18px 28px", borderBottom: "1px solid #f0ebe2" }}>
+                <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#777", lineHeight: 1.7 }}>{plan.desc}</p>
+              </div>
+              <div style={{ padding: "20px 28px", flex: 1 }}>
+                {plan.features.map((f,i) => (
+                  <div key={i} style={{ display: "flex", gap: 10, marginBottom: 9 }}>
+                    <span style={{ color: "#4a6741", fontSize: 13, flexShrink: 0 }}>✓</span>
+                    <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#444", lineHeight: 1.4 }}>{f}</span>
+                  </div>
+                ))}
+              </div>
+              <div style={{ padding: "20px 28px" }}>
+                <button onClick={() => { showNotif(`Plan "${plan.nom}" sélectionné !`); setTimeout(() => setAuthModal("register"), 1200); }} className="btn btn-or" style={{ width: "100%", padding: "13px" }}>
+                  {plan.prix === 0 ? "Commencer Gratuitement" : "Choisir ce Plan"}
                 </button>
+              </div>
             </div>
+          ))}
         </div>
-    );
+      </div>
+      <Footer aller={() => {}} />
+    </div>
+  );
 }
 
-// ============================================================
-// FAQ ITEM
-// ============================================================
-function FaqItem({ q, a }) {
-    const [open, setOpen] = useState(false);
-    return (
-        <div style={{ border: "1px solid rgba(201,168,76,0.2)", overflow: "hidden" }}>
-            <div onClick={() => setOpen(!open)} style={{ padding: "18px 24px", display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer", background: open ? "rgba(201,168,76,0.08)" : "rgba(255,255,255,0.04)", transition: "all 0.3s" }}>
-                <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: open ? "#c9a84c" : "rgba(255,255,255,0.8)", fontWeight: open ? 600 : 400 }}>{q}</span>
-                <span style={{ color: "#c9a84c", fontSize: 18, transition: "transform 0.3s", transform: open ? "rotate(45deg)" : "none" }}>+</span>
-            </div>
-            {open && (
-                <div style={{ padding: "16px 24px 20px", background: "rgba(255,255,255,0.03)", borderTop: "1px solid rgba(201,168,76,0.1)" }}>
-                    <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "rgba(255,255,255,0.5)", lineHeight: 1.8 }}>{a}</p>
-                </div>
-            )}
-        </div>
-    );
-}
+// ─────────────────────────────────────────────
+// DASHBOARD
+// ─────────────────────────────────────────────
+function Dashboard({ userType }) {
+  const [section, setSection] = useState("overview");
+  const [produits, setProduits] = useState([
+    { id: 1, nom: "Huile d'Argan Pure", prix: 120, stock: 50, cat: "Huiles" },
+    { id: 2, nom: "Savon Argan & Rose", prix: 45, stock: 80, cat: "Cosmétiques" },
+  ]);
+  const [newP, setNewP] = useState({ nom: "", prix: "", stock: "", cat: "" });
 
-// ============================================================
-// HOME PAGE
-// ============================================================
-function HomePage({ navigateTo }) {
-    return (
+  const ajouterProd = () => {
+    if (!newP.nom || !newP.prix) return;
+    setProduits(prev => [...prev, { id: Date.now(), ...newP, prix: +newP.prix, stock: +newP.stock }]);
+    setNewP({ nom: "", prix: "", stock: "", cat: "" });
+  };
+
+  const isCoop = userType === "cooperative";
+
+  return (
+    <div style={{ paddingTop: 72, minHeight: "100vh", background: "#f5f1eb" }}>
+      <div style={{ background: "#1a1208", padding: "36px 5%" }}>
+        <div style={{ maxWidth: 1400, margin: "0 auto" }}>
+          <h1 style={{ fontSize: 28, fontWeight: 300, color: "#fff", marginBottom: 4 }}>
+            {isCoop ? "Dashboard Coopérative" : "Dashboard Partenaire Touristique"}
+          </h1>
+          <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#c9a84c", letterSpacing: 2 }}>
+            {isCoop ? "COOPÉRATIVE ARGAN SOUSS — MARRAKECH-SAFI" : "HÔTEL PARTENAIRE — MARRAKECH"}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ maxWidth: 1400, margin: "0 auto", padding: "36px 5%", display: "grid", gridTemplateColumns: "220px 1fr", gap: 28 }}>
+        {/* SIDEBAR */}
+        <div style={{ background: "#fff", padding: "16px 0", height: "fit-content", boxShadow: "0 4px 20px rgba(0,0,0,.06)" }}>
+          {(isCoop
+            ? [["overview","📊 Vue d'ensemble"],["produits","📦 Mes Produits"],["commandes","🛒 Commandes B2B"],["storytelling","📖 Mon Storytelling"],["profil","⚙️ Profil"]]
+            : [["overview","📊 Vue d'ensemble"],["catalogue","🧶 Catalogue"],["commandes","🛒 Mes Commandes"],["ateliers","🎨 Ateliers"],["profil","⚙️ Profil"]]
+          ).map(([s,l]) => (
+            <div key={s} onClick={() => setSection(s)} style={{ padding: "13px 22px", cursor: "pointer", background: section===s?"#faf7f2":"#fff", borderLeft: section===s?"3px solid #c9a84c":"3px solid transparent", fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: section===s?"#c9a84c":"#555", letterSpacing: 1, transition: "all .2s" }}>{l}</div>
+          ))}
+        </div>
+
+        {/* CONTENU */}
         <div>
-            {/* HERO */}
-            <div style={{ height: "100vh", position: "relative", overflow: "hidden" }}>
-                <div style={{ position: "absolute", inset: 0, background: "url('https://www.undp.org/sites/g/files/zskgke326/files/2022-05/Capsule_08_Still004.jpg') center/cover", filter: "brightness(0.55)" }} />
-                <div style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg, rgba(26,18,8,0.6) 0%, rgba(201,168,76,0.15) 100%)" }} />
-                <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 4, background: "linear-gradient(90deg, #c9a84c, #c4622d, #c9a84c)" }} />
+          {/* STATS */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 18, marginBottom: 28 }}>
+            {(isCoop
+              ? [["156","Commandes B2B","↑ 12%"],["18 450 MAD","Revenus","↑ 8%"],["6","Partenaires actifs","↑ 2"],["4.8 ★","Note moyenne","↑ 0.2"]]
+              : [["12","Coopératives","Marrakech-Safi"],["8","Commandes actives","Ce mois"],["3 200 MAD","Dépenses","Ce mois"],["4","Ateliers réservés","Ce trimestre"]]
+            ).map(([v,l,t]) => (
+              <div key={l} style={{ background: "#fff", padding: "18px 22px", boxShadow: "0 4px 20px rgba(0,0,0,.06)" }}>
+                <div style={{ fontSize: 22, fontWeight: 600, color: "#c9a84c", marginBottom: 4 }}>{v}</div>
+                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#999", letterSpacing: 1 }}>{l}</div>
+                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#4a6741", marginTop: 5 }}>{t}</div>
+              </div>
+            ))}
+          </div>
 
-                <div style={{ position: "relative", zIndex: 2, height: "100%", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 20px" }}>
-                    <div className="fade-in">
-                        <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, letterSpacing: 6, color: "#c9a84c", marginBottom: 24, textTransform: "uppercase" }}>
-                            ✦ Artisanat Authentique du Maroc ✦
-                        </div>
-                        <h1 style={{ fontSize: "clamp(42px,7vw,90px)", fontWeight: 300, color: "white", lineHeight: 1.1, marginBottom: 24, letterSpacing: 3 }}>
-                            Les femmes qui <br/>
-                            <span style={{ fontStyle: "italic", color: "#e8d5a3" }}>font briller le Maroc</span>
-                        </h1>
-                        <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 15, color: "rgba(255,255,255,0.8)", maxWidth: 560, margin: "0 auto 48px", fontWeight: 300, lineHeight: 1.8 }}>
-                            Découvrez les coopératives féminines qui perpétuent les traditions artisanales marocaines. Achetez directement auprès des artisanes.
-                        </p>
-                        <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
-                            <button onClick={() => navigateTo("map")} className="btn-gold" style={{ fontSize: 13, padding: "16px 40px" }}>Explorer la Carte</button>
-                            <button onClick={() => navigateTo("subscriptions")} className="btn-outline" style={{ fontSize: 13, padding: "15px 39px", borderColor: "rgba(201,168,76,0.7)", color: "#e8d5a3" }}>Voir les Abonnements</button>
-                        </div>
-                    </div>
+          {/* SECTION PRODUITS (coop) */}
+          {section === "produits" && isCoop && (
+            <div>
+              <div style={{ background: "#fff", padding: "24px", marginBottom: 22, boxShadow: "0 4px 20px rgba(0,0,0,.06)" }}>
+                <h3 style={{ fontSize: 18, fontWeight: 400, color: "#1a1208", marginBottom: 18 }}>Ajouter un Produit</h3>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr auto", gap: 10 }}>
+                  {[["nom","Nom"],["prix","Prix (MAD)"],["stock","Stock"],["cat","Catégorie"]].map(([f,ph]) => (
+                    <input key={f} value={newP[f]} onChange={e => setNewP({...newP,[f]:e.target.value})} placeholder={ph} style={{ padding: "11px 14px", border: "1px solid #e8dcc8", fontSize: 12 }} />
+                  ))}
+                  <button onClick={ajouterProd} className="btn btn-or" style={{ padding: "11px 20px", whiteSpace: "nowrap" }}>+ Ajouter</button>
                 </div>
-
-                <div style={{ position: "absolute", bottom: 40, left: "50%", transform: "translateX(-50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-                    <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, letterSpacing: 3, color: "rgba(255,255,255,0.5)", textTransform: "uppercase" }}>Découvrir</div>
-                    <div style={{ width: 1, height: 50, background: "linear-gradient(to bottom, rgba(201,168,76,0.8), transparent)", animation: "pulse 2s infinite" }} />
-                </div>
-            </div>
-
-            {/* VIDEO SECTION */}
-            <div style={{ background: "#1a1208", padding: "100px 5%" }}>
-                <div style={{ maxWidth: 1400, margin: "0 auto" }}>
-                    <div style={{ textAlign: "center", marginBottom: 60 }}>
-                        <div className="section-subtitle">Notre histoire</div>
-                        <h2 className="section-title" style={{ color: "white" }}>Le Travail des Femmes</h2>
-                        <div className="ornament"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
-                    </div>
-                    <div style={{ position: "relative", paddingBottom: "45%", height: 0, overflow: "hidden", maxWidth: 900, margin: "0 auto", border: "1px solid rgba(201,168,76,0.3)" }}>
-                        <iframe style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: "none" }} src="https://www.youtube.com/embed/Nqinx6BRhmI?autoplay=0&rel=0" title="Le travail des femmes coopératives" allowFullScreen />
-                    </div>
-                </div>
-            </div>
-
-            {/* STATS */}
-            <div style={{ background: "white", padding: "80px 5%", borderTop: "1px solid rgba(201,168,76,0.2)" }}>
-                <div style={{ maxWidth: 1400, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 40, textAlign: "center" }}>
-                    {[["143+","Artisanes"],["4","Régions"],["200+","Produits"],["4.8★","Note Moyenne"]].map(([n,l]) => (
-                        <div key={l}>
-                            <div style={{ fontSize: "clamp(36px,4vw,56px)", fontWeight: 300, color: "#c9a84c", letterSpacing: 2 }}>{n}</div>
-                            <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, letterSpacing: 3, color: "#3d2b1f", textTransform: "uppercase", marginTop: 8 }}>{l}</div>
-                        </div>
+              </div>
+              <div style={{ background: "#fff", boxShadow: "0 4px 20px rgba(0,0,0,.06)", overflow: "hidden" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <thead>
+                    <tr style={{ borderBottom: "2px solid #c9a84c" }}>
+                      {["Produit","Prix","Stock","Catégorie","Actions"].map(h => <th key={h} style={{ padding: "14px 18px", textAlign: "left", fontFamily: "'Montserrat',sans-serif", fontSize: 10, letterSpacing: 2, color: "#c9a84c", textTransform: "uppercase" }}>{h}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {produits.map((p,i) => (
+                      <tr key={p.id} style={{ borderBottom: "1px solid #f0ebe2", background: i%2===0?"#fff":"#faf7f2" }}>
+                        <td style={{ padding: "13px 18px", fontSize: 14, color: "#1a1208" }}>{p.nom}</td>
+                        <td style={{ padding: "13px 18px", fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#c9a84c", fontWeight: 600 }}>{p.prix} MAD</td>
+                        <td style={{ padding: "13px 18px", fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: p.stock>10?"#4a6741":"#c4622d" }}>{p.stock}</td>
+                        <td style={{ padding: "13px 18px" }}><span className="tag">{p.cat}</span></td>
+                        <td style={{ padding: "13px 18px" }}><button onClick={() => setProduits(prev=>prev.filter(x=>x.id!==p.id))} style={{ background: "none", border: "1px solid #c4622d", color: "#c4622d", padding: "5px 12px", cursor: "pointer", fontFamily: "'Montserrat',sans-serif", fontSize: 10 }}>Supprimer</button></td>
+                      </tr>
                     ))}
-                </div>
+                  </tbody>
+                </table>
+              </div>
             </div>
+          )}
 
-            {/* FEATURED COOPERATIVES */}
-            <div style={{ padding: "100px 5%", background: "#faf7f2" }}>
-                <div style={{ maxWidth: 1400, margin: "0 auto" }}>
-                    <div style={{ textAlign: "center", marginBottom: 60 }}>
-                        <div className="section-subtitle">À la Une</div>
-                        <h2 className="section-title">Nos Coopératives</h2>
-                        <div className="ornament"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
-                    </div>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))", gap: 30 }}>
-                        {cooperativesData.map(coop => <CoopCard key={coop.id} coop={coop} navigateTo={navigateTo} />)}
-                    </div>
-                    <div style={{ textAlign: "center", marginTop: 50 }}>
-                        <button onClick={() => navigateTo("map")} className="btn-gold">Explorer Toutes les Coopératives</button>
-                    </div>
+          {section === "overview" && (
+            <div style={{ background: "#fff", padding: "28px", boxShadow: "0 4px 20px rgba(0,0,0,.06)" }}>
+              <h3 style={{ fontSize: 20, fontWeight: 400, color: "#1a1208", marginBottom: 16 }}>
+                {isCoop ? "Activité récente — Demandes B2B" : "Activité récente — Commandes"}
+              </h3>
+              {[
+                { label: isCoop ? "La Mamounia — Demande amenities argan" : "Argan Souss — Commande amenities", date: "Aujourd'hui", statut: "En attente", color: "#c9a84c" },
+                { label: isCoop ? "Atlas Tours — Réservation atelier" : "Tapis Haut Atlas — Décoration chambre", date: "Hier", statut: "Confirmé", color: "#4a6741" },
+                { label: isCoop ? "Riad Dar Zitoun — Commande coffrets" : "Safran Taliouine — Kit bienvenue", date: "Il y a 3j", statut: "Livré", color: "#4a6741" },
+              ].map((a,i) => (
+                <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 0", borderBottom: "1px solid #f0ebe2" }}>
+                  <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "#333" }}>{a.label}</span>
+                  <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+                    <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#999" }}>{a.date}</span>
+                    <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#fff", background: a.color, padding: "3px 10px", letterSpacing: 1 }}>{a.statut}</span>
+                  </div>
                 </div>
+              ))}
             </div>
-
-            {/* SUBSCRIPTIONS PREVIEW */}
-            <div style={{ background: "#faf7f2", padding: "100px 5%", borderTop: "2px solid rgba(201,168,76,0.15)" }}>
-                <div style={{ maxWidth: 1400, margin: "0 auto" }}>
-                    <div style={{ textAlign: "center", marginBottom: 60 }}>
-                        <div className="section-subtitle">Rejoignez-nous</div>
-                        <h2 className="section-title">Nos Abonnements</h2>
-                        <div className="ornament"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
-                        <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 14, color: "#666", maxWidth: 500, margin: "0 auto" }}>
-                            Plans adaptés pour les coopératives, particuliers et établissements hôteliers.
-                        </p>
-                    </div>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 30 }}>
-                        {[
-                            { icon: "🏪", title: "Coopératives", desc: "Développez votre visibilité en ligne et accédez à une clientèle mondiale.", price: "100 DH ou 250 DH / an", cta: "Voir les plans coopératives" },
-                            { icon: "🛒", title: "Particuliers", desc: "Achetez directement auprès des artisanes avec des avantages exclusifs.", price: "Gratuit ou 79 MAD/mois", cta: "Voir les plans particuliers" },
-                            { icon: "🏨", title: "Hôtels & Spas", desc: "Approvisionnement B2B, personnalisation et expériences immersives.", price: "dès 890 MAD/mois", cta: "Voir les plans hospitality" },
-                        ].map(item => (
-                            <div key={item.title} onClick={() => navigateTo("subscriptions")} style={{ background: "white", padding: "36px 28px", textAlign: "center", boxShadow: "0 4px 30px rgba(0,0,0,0.06)", cursor: "pointer", transition: "all 0.3s", borderTop: "3px solid #c9a84c" }} onMouseOver={e => e.currentTarget.style.transform = "translateY(-5px)"} onMouseOut={e => e.currentTarget.style.transform = "none"}>
-                                <div style={{ fontSize: 44, marginBottom: 16 }}>{item.icon}</div>
-                                <h3 style={{ fontSize: 22, fontWeight: 400, color: "#1a1208", marginBottom: 12 }}>{item.title}</h3>
-                                <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "#666", lineHeight: 1.7, marginBottom: 16 }}>{item.desc}</p>
-                                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 14, fontWeight: 600, color: "#c9a84c", marginBottom: 20 }}>{item.price}</div>
-                                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#c9a84c", letterSpacing: 1 }}>{item.cta} →</div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-
-            {/* PACKAGES PREVIEW */}
-            <div style={{ background: "#1a1208", padding: "100px 5%" }}>
-                <div style={{ maxWidth: 1400, margin: "0 auto" }}>
-                    <div style={{ textAlign: "center", marginBottom: 60 }}>
-                        <div className="section-subtitle" style={{ color: "#c9a84c" }}>Cadeaux</div>
-                        <h2 className="section-title" style={{ color: "white" }}>Coffrets Multi-Coopératives</h2>
-                        <div className="ornament"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
-                    </div>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: 30 }}>
-                        {packagesData.map(pkg => <PackageCard key={pkg.id} pkg={pkg} />)}
-                    </div>
-                    <div style={{ textAlign: "center", marginTop: 50 }}>
-                        <button onClick={() => navigateTo("packages")} className="btn-outline" style={{ borderColor: "#c9a84c", color: "#c9a84c" }}>Voir Tous les Coffrets</button>
-                    </div>
-                </div>
-            </div>
-
-            {/* VISIBILITY */}
-            <div style={{ padding: "100px 5%", background: "#faf7f2" }}>
-                <div style={{ maxWidth: 1400, margin: "0 auto" }}>
-                    <div style={{ textAlign: "center", marginBottom: 60 }}>
-                        <div className="section-subtitle">Ils Nous Font Confiance</div>
-                        <h2 className="section-title">Nos Partenaires</h2>
-                        <div className="ornament"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
-                    </div>
-                    <div style={{ display: "flex", gap: 20, flexWrap: "wrap", justifyContent: "center" }}>
-                        {visibilityClients.map(c => (
-                            <div key={c.name} style={{ background: "white", padding: "24px 32px", textAlign: "center", boxShadow: "0 4px 20px rgba(0,0,0,0.06)", minWidth: 160 }}>
-                                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, fontWeight: 600, color: "#3d2b1f", letterSpacing: 1 }}>{c.name}</div>
-                                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#c9a84c", marginTop: 4 }}>{c.type}</div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-
-            <Footer navigateTo={navigateTo} />
+          )}
         </div>
-    );
+      </div>
+    </div>
+  );
 }
 
-// ============================================================
-// COOP CARD
-// ============================================================
-function CoopCard({ coop, navigateTo }) {
-    return (
-        <div className="product-card card-shadow" onClick={() => navigateTo("cooperative", coop)} style={{ background: "white", cursor: "pointer", transition: "all 0.3s", overflow: "hidden" }}>
-            <div style={{ height: 200, overflow: "hidden", position: "relative" }}>
-                <img src={coop.image} alt={coop.name} style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.5s" }} onMouseOver={e => e.target.style.transform = "scale(1.05)"} onMouseOut={e => e.target.style.transform = "scale(1)"} />
-                <div style={{ position: "absolute", top: 12, left: 12, display: "flex", gap: 6, flexWrap: "wrap" }}>
-                    {coop.categories.slice(0,2).map(c => <span key={c} className="tag">{c}</span>)}
-                </div>
-            </div>
-            <div style={{ padding: "20px 24px" }}>
-                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, letterSpacing: 2, color: "#c9a84c", textTransform: "uppercase", marginBottom: 6 }}>{coop.region}</div>
-                <h3 style={{ fontSize: 20, fontWeight: 400, color: "#1a1208", marginBottom: 10 }}>{coop.name}</h3>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <div style={{ display: "flex", gap: 2 }}>
-                        {[...Array(5)].map((_,i) => <span key={i} style={{ color: i < Math.floor(coop.rating) ? "#c9a84c" : "#ddd", fontSize: 13 }}>★</span>)}
-                    </div>
-                    <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#666" }}>{coop.rating} ({coop.reviews} avis)</span>
-                </div>
-                <div style={{ marginTop: 16, borderTop: "1px solid #f0ebe2", paddingTop: 16, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#666" }}>👥 {coop.members} artisanes</span>
-                    <span style={{ color: "#c9a84c", fontSize: 18 }}>→</span>
-                </div>
-            </div>
+// ─────────────────────────────────────────────
+// PANIER
+// ─────────────────────────────────────────────
+function Panier({ panier, retirerPanier, majQte, total, setShowPanier, showNotif }) {
+  const [etape, setEtape] = useState("panier");
+  const [livraison, setLivraison] = useState("standard");
+  const frais = livraison === "express" ? 50 : 25;
+
+  return (
+    <div style={{ position: "fixed", inset: 0, zIndex: 2000 }}>
+      <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,.5)" }} onClick={() => setShowPanier(false)} />
+      <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "min(460px,95vw)", background: "#fff", display: "flex", flexDirection: "column", animation: "si .3s ease" }}>
+        <div style={{ padding: "22px 26px", background: "#1a1208", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div>
+            <h2 style={{ color: "#fff", fontSize: 18, fontWeight: 300 }}>Mon Panier</h2>
+            <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#c9a84c", letterSpacing: 2 }}>{panier.length} article{panier.length>1?"s":""}</div>
+          </div>
+          <button onClick={() => setShowPanier(false)} style={{ background: "none", border: "none", color: "#fff", fontSize: 22, cursor: "pointer" }}>✕</button>
         </div>
-    );
+
+        {etape === "panier" && <>
+          <div style={{ flex: 1, overflowY: "auto", padding: "18px 24px" }}>
+            {panier.length === 0
+              ? <div style={{ textAlign: "center", padding: "60px 0", color: "#999", fontFamily: "'Montserrat',sans-serif", fontSize: 13 }}>Votre panier est vide</div>
+              : panier.map(item => (
+                <div key={item.id} style={{ display: "flex", gap: 14, marginBottom: 18, paddingBottom: 18, borderBottom: "1px solid #f0ebe2" }}>
+                  <img src={item.image} alt={item.nom} style={{ width: 66, height: 66, objectFit: "cover", flexShrink: 0 }} />
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: 14, color: "#1a1208", marginBottom: 2 }}>{item.nom}</div>
+                    <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#999", marginBottom: 8 }}>{item.coopNom}</div>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <button onClick={() => majQte(item.id, item.qte-1)} style={{ width: 26, height: 26, border: "1px solid #e8dcc8", background: "none", cursor: "pointer" }}>−</button>
+                        <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, fontWeight: 600 }}>{item.qte}</span>
+                        <button onClick={() => majQte(item.id, item.qte+1)} style={{ width: 26, height: 26, border: "1px solid #e8dcc8", background: "none", cursor: "pointer" }}>+</button>
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                        <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, fontWeight: 600, color: "#c9a84c" }}>{item.prix*item.qte} MAD</span>
+                        <button onClick={() => retirerPanier(item.id)} style={{ background: "none", border: "none", color: "#ccc", cursor: "pointer", fontSize: 15 }}>✕</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+          {panier.length > 0 && (
+            <div style={{ padding: "18px 24px", borderTop: "1px solid #f0ebe2" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 14 }}>
+                <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "#666" }}>Sous-total</span>
+                <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, fontWeight: 600 }}>{total} MAD</span>
+              </div>
+              <button onClick={() => setEtape("checkout")} className="btn btn-or" style={{ width: "100%", padding: 13 }}>Passer la Commande</button>
+            </div>
+          )}
+        </>}
+
+        {etape === "checkout" && (
+          <div style={{ flex: 1, overflowY: "auto", padding: "22px 24px" }}>
+            <button onClick={() => setEtape("panier")} style={{ background: "none", border: "none", color: "#999", cursor: "pointer", fontFamily: "'Montserrat',sans-serif", fontSize: 11, marginBottom: 18 }}>← Retour</button>
+            <h3 style={{ fontSize: 20, fontWeight: 300, color: "#1a1208", marginBottom: 18 }}>Livraison</h3>
+            {[["standard","Livraison Standard","3-5 jours","25 MAD"],["express","Livraison Express","24-48h","50 MAD"]].map(([v,l,d,p]) => (
+              <div key={v} onClick={() => setLivraison(v)} style={{ padding: 14, border: `2px solid ${livraison===v?"#c9a84c":"#e8dcc8"}`, marginBottom: 10, cursor: "pointer", background: livraison===v?"#faf7f2":"#fff" }}>
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <div>
+                    <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, fontWeight: 600, color: "#1a1208" }}>{l}</div>
+                    <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#999" }}>{d}</div>
+                  </div>
+                  <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, fontWeight: 600, color: "#c9a84c" }}>{p}</div>
+                </div>
+              </div>
+            ))}
+            <div style={{ borderTop: "1px solid #f0ebe2", paddingTop: 14, marginTop: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#666" }}>Sous-total</span>
+                <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12 }}>{total} MAD</span>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 14 }}>
+                <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#666" }}>Livraison</span>
+                <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12 }}>{frais} MAD</span>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 18, paddingTop: 10, borderTop: "1px solid #f0ebe2" }}>
+                <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 14, fontWeight: 700, color: "#1a1208" }}>Total</span>
+                <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 14, fontWeight: 700, color: "#c9a84c" }}>{total+frais} MAD</span>
+              </div>
+              <button onClick={() => { showNotif("Commande confirmée ! Merci."); setEtape("panier"); setShowPanier(false); }} className="btn btn-or" style={{ width: "100%", padding: 13 }}>Confirmer la Commande</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
 
-// ============================================================
-// MAP PAGE
-// ============================================================
-function MapPage({ cooperatives, allCategories, filterCategory, setFilterCategory, searchQuery, setSearchQuery, navigateTo }) {
-    const [hoveredCoop, setHoveredCoop] = useState(null);
+// ─────────────────────────────────────────────
+// MODAL AUTH
+// ─────────────────────────────────────────────
+function ModalAuth({ type, setAuthModal, setConnecte, setUserType, aller, showNotif }) {
+  const [form, setForm] = useState({ email: "", password: "", nom: "", userType: "tourisme" });
+  const [etape, setEtape] = useState(type);
 
-    const mapPoints = {
-        "Agadir": { x: 18, y: 72 },
-        "Marrakech": { x: 32, y: 58 },
-        "Taroudant": { x: 22, y: 68 },
-        "Fès": { x: 52, y: 32 },
-    };
+  const submit = () => {
+    setConnecte(true);
+    setUserType(form.userType);
+    setAuthModal(null);
+    if (form.userType === "cooperative") aller("dashboard");
+    else if (form.userType === "tourisme") aller("dashboard");
+    showNotif("Bienvenue sur e-Beldi !");
+  };
 
-    return (
-        <div style={{ paddingTop: 75, minHeight: "100vh", background: "#faf7f2" }}>
-            <div style={{ background: "#1a1208", padding: "60px 5%", textAlign: "center" }}>
-                <div className="section-subtitle" style={{ color: "#c9a84c" }}>Découvrir</div>
-                <h1 className="section-title" style={{ color: "white" }}>Explorer les Coopératives</h1>
-                <div className="ornament"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
-                <div style={{ maxWidth: 700, margin: "20px auto 0", display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
-                    <input placeholder="Rechercher par nom, région, produit..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} style={{ flex: 1, minWidth: 250, padding: "14px 20px", border: "1px solid rgba(201,168,76,0.3)", background: "rgba(255,255,255,0.05)", color: "white", fontSize: 13, outline: "none" }} />
-                    <select value={filterCategory} onChange={e => setFilterCategory(e.target.value)} style={{ padding: "14px 20px", border: "1px solid rgba(201,168,76,0.3)", background: "rgba(201,168,76,0.1)", color: "#c9a84c", fontSize: 13, outline: "none", cursor: "pointer" }}>
-                        {allCategories.map(c => <option key={c} value={c} style={{ background: "#1a1208" }}>{c}</option>)}
-                    </select>
-                </div>
-            </div>
-
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 0, maxWidth: "100%", height: "calc(100vh - 280px)" }}>
-                <div style={{ position: "relative", background: "#e8dcc8", overflow: "hidden" }}>
-                    <div style={{ width: "100%", height: "100%", position: "relative", backgroundImage: "url('https://images.unsplash.com/photo-1539635278303-d4002c07eae3?w=1200&q=40')", backgroundSize: "cover", backgroundPosition: "center", filter: "sepia(40%) brightness(0.7)" }} />
-                    <div style={{ position: "absolute", inset: 0, background: "rgba(232,220,200,0.6)" }} />
-                    {cooperatives.map(coop => {
-                        const pos = mapPoints[coop.region] || { x: 40, y: 50 };
-                        const isHovered = hoveredCoop?.id === coop.id;
-                        return (
-                            <div key={coop.id} className="map-pin" style={{ position: "absolute", left: `${pos.x}%`, top: `${pos.y}%`, transform: `translate(-50%,-50%) scale(${isHovered ? 1.3 : 1})`, zIndex: isHovered ? 10 : 1, transition: "all 0.3s" }} onMouseEnter={() => setHoveredCoop(coop)} onMouseLeave={() => setHoveredCoop(null)} onClick={() => navigateTo("cooperative", coop)}>
-                                <div style={{ position: "relative" }}>
-                                    <div style={{ width: 44, height: 44, borderRadius: "50% 50% 50% 0", background: isHovered ? "#c4622d" : "#c9a84c", transform: "rotate(-45deg)", border: "3px solid white", boxShadow: "0 4px 15px rgba(0,0,0,0.3)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                                        <span style={{ transform: "rotate(45deg)", fontSize: 16 }}>🏪</span>
-                                    </div>
-                                    {isHovered && (
-                                        <div style={{ position: "absolute", bottom: 55, left: "50%", transform: "translateX(-50%)", background: "white", padding: "12px 16px", minWidth: 180, boxShadow: "0 8px 30px rgba(0,0,0,0.2)", zIndex: 20, animation: "fadeIn 0.2s ease" }}>
-                                            <img src={coop.image} alt="" style={{ width: "100%", height: 80, objectFit: "cover", marginBottom: 8 }} />
-                                            <div style={{ fontWeight: 500, fontSize: 14, color: "#1a1208" }}>{coop.name}</div>
-                                            <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#c9a84c", marginTop: 2 }}>{coop.region}</div>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        );
-                    })}
-                    <div style={{ position: "absolute", bottom: 20, left: 20, background: "rgba(255,255,255,0.9)", padding: "12px 16px" }}>
-                        <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, fontWeight: 600, color: "#1a1208", marginBottom: 8, letterSpacing: 1 }}>LÉGENDE</div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}><div style={{ width: 12, height: 12, background: "#c9a84c", borderRadius: "50%" }} /><span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#666" }}>Coopérative</span></div>
-                    </div>
-                </div>
-                <div style={{ overflowY: "auto", background: "white", borderLeft: "1px solid rgba(201,168,76,0.2)" }}>
-                    <div style={{ padding: "20px 20px 12px", borderBottom: "1px solid #f0ebe2" }}>
-                        <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#666", letterSpacing: 1 }}>{cooperatives.length} coopérative{cooperatives.length > 1 ? "s" : ""} trouvée{cooperatives.length > 1 ? "s" : ""}</div>
-                    </div>
-                    {cooperatives.map(coop => (
-                        <div key={coop.id} onClick={() => navigateTo("cooperative", coop)} style={{ padding: "16px 20px", borderBottom: "1px solid #f0ebe2", cursor: "pointer", transition: "all 0.2s" }} onMouseOver={e => e.currentTarget.style.background = "#faf7f2"} onMouseOut={e => e.currentTarget.style.background = "white"}>
-                            <div style={{ display: "flex", gap: 14 }}>
-                                <img src={coop.image} alt="" style={{ width: 70, height: 70, objectFit: "cover", flexShrink: 0 }} />
-                                <div style={{ flex: 1 }}>
-                                    <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#c9a84c", letterSpacing: 1, marginBottom: 3 }}>{coop.region}</div>
-                                    <div style={{ fontSize: 16, fontWeight: 400, color: "#1a1208", marginBottom: 6 }}>{coop.name}</div>
-                                    <div style={{ display: "flex", gap: 2 }}>
-                                        {[...Array(5)].map((_,i) => <span key={i} style={{ color: i < Math.floor(coop.rating) ? "#c9a84c" : "#ddd", fontSize: 11 }}>★</span>)}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
+  return (
+    <div style={{ position: "fixed", inset: 0, zIndex: 3000, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,.6)" }} onClick={() => setAuthModal(null)} />
+      <div style={{ position: "relative", background: "#fff", width: "min(460px,90vw)", padding: "40px", zIndex: 1, animation: "fi .3s ease" }}>
+        <button onClick={() => setAuthModal(null)} style={{ position: "absolute", top: 14, right: 16, background: "none", border: "none", fontSize: 20, cursor: "pointer", color: "#999" }}>✕</button>
+        <div style={{ textAlign: "center", marginBottom: 28 }}>
+          <div style={{ fontSize: 20, fontWeight: 700, color: "#1a1208", letterSpacing: 3 }}>e-<span style={{ color: "#c9a84c" }}>Beldi</span></div>
+          <h2 style={{ fontSize: 26, fontWeight: 300, color: "#1a1208", marginTop: 14 }}>{etape === "login" ? "Connexion" : "Créer un Compte"}</h2>
         </div>
-    );
-}
-
-// ============================================================
-// COOPERATIVE PAGE
-// ============================================================
-function CooperativePage({ coop, addToCart, navigateTo, showNotif }) {
-    const [activeTab, setActiveTab] = useState("products");
-    const [activeCategory, setActiveCategory] = useState("Tous");
-    const [contactForm, setContactForm] = useState({ name: "", email: "", message: "" });
-    const [showContactSuccess, setShowContactSuccess] = useState(false);
-
-    const coopCategories = ["Tous", ...new Set(coop.products.map(p => p.category))];
-    const filteredProducts = coop.products.filter(p => activeCategory === "Tous" || p.category === activeCategory);
-
-    const handleContact = () => {
-        setShowContactSuccess(true);
-        setContactForm({ name: "", email: "", message: "" });
-        setTimeout(() => setShowContactSuccess(false), 4000);
-    };
-
-    return (
-        <div style={{ paddingTop: 75 }}>
-            <div style={{ height: 500, position: "relative", overflow: "hidden" }}>
-                <img src={coop.coverImage} alt={coop.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(26,18,8,0.8) 100%)" }} />
-                <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "40px 5%" }}>
-                    <div style={{ maxWidth: 1400, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 20 }}>
-                        <div>
-                            <button onClick={() => navigateTo("map")} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.6)", cursor: "pointer", fontFamily: "'Montserrat',sans-serif", fontSize: 11, letterSpacing: 2, marginBottom: 12 }}>← RETOUR À LA CARTE</button>
-                            <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
-                                {coop.categories.map(c => <span key={c} className="tag">{c}</span>)}
-                            </div>
-                            <h1 style={{ fontSize: "clamp(28px,4vw,52px)", fontWeight: 300, color: "white", letterSpacing: 2 }}>{coop.name}</h1>
-                            <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#e8d5a3", marginTop: 8, letterSpacing: 2 }}>📍 {coop.region} · Fondée en {coop.founded} · {coop.members} artisanes</div>
-                        </div>
-                        <a href={coop.mapsLink} target="_blank" rel="noreferrer" className="btn-gold" style={{ textDecoration: "none", display: "inline-block" }}>📍 Voir sur Google Maps</a>
-                    </div>
-                </div>
-            </div>
-
-            <div style={{ maxWidth: 1400, margin: "0 auto", padding: "0 5%" }}>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60, padding: "80px 0", alignItems: "start" }}>
-                    <div>
-                        <div className="section-subtitle">Notre Histoire</div>
-                        <h2 style={{ fontSize: 36, fontWeight: 300, color: "#1a1208", marginBottom: 24 }}>À Propos de la Coopérative</h2>
-                        <div className="ornament"><span style={{ color: "#c9a84c", fontSize: 16 }}>✦</span></div>
-                        <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 14, color: "#666", lineHeight: 1.9 }}>{coop.description}</p>
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginTop: 32 }}>
-                            {[["📍","Adresse",coop.address],["📞","Téléphone",coop.phone],["✉️","Email",coop.email],["🗓️","Fondée en",coop.founded]].map(([icon,label,val]) => (
-                                <div key={label} style={{ padding: "16px", background: "#faf7f2", borderLeft: "3px solid #c9a84c" }}>
-                                    <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#c9a84c", letterSpacing: 1, marginBottom: 4 }}>{icon} {label}</div>
-                                    <div style={{ fontSize: 14, color: "#1a1208" }}>{val}</div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                    <div>
-                        <div className="section-subtitle">Processus de Création</div>
-                        <h2 style={{ fontSize: 36, fontWeight: 300, color: "#1a1208", marginBottom: 24 }}>Notre Savoir-Faire</h2>
-                        <div className="ornament"><span style={{ color: "#c9a84c", fontSize: 16 }}>✦</span></div>
-                        <div style={{ position: "relative", paddingBottom: "56%", height: 0, overflow: "hidden", background: "#1a1208" }}>
-                            <iframe style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: "none" }} src={coop.video} title="Processus de création" allowFullScreen />
-                        </div>
-                    </div>
-                </div>
-
-                <div style={{ borderBottom: "1px solid rgba(201,168,76,0.3)", display: "flex", gap: 0, marginBottom: 50 }}>
-                    {[["products","Nos Produits"],["reviews","Avis Clients"],["contact","Contact & Commande Personnalisée"]].map(([tab,label]) => (
-                        <button key={tab} onClick={() => setActiveTab(tab)} style={{ padding: "16px 32px", border: "none", background: "none", borderBottom: activeTab === tab ? "2px solid #c9a84c" : "2px solid transparent", color: activeTab === tab ? "#c9a84c" : "#666", fontFamily: "'Montserrat',sans-serif", fontSize: 12, letterSpacing: 2, textTransform: "uppercase", cursor: "pointer", transition: "all 0.3s" }}>
-                            {label}
-                        </button>
-                    ))}
-                </div>
-
-                {activeTab === "products" && (
-                    <div style={{ paddingBottom: 80 }}>
-                        <div style={{ display: "flex", gap: 10, marginBottom: 40, flexWrap: "wrap" }}>
-                            {coopCategories.map(cat => (
-                                <button key={cat} onClick={() => setActiveCategory(cat)} style={{ padding: "8px 20px", border: activeCategory === cat ? "none" : "1px solid #c9a84c", background: activeCategory === cat ? "linear-gradient(135deg,#c9a84c,#8b6914)" : "transparent", color: activeCategory === cat ? "white" : "#c9a84c", fontFamily: "'Montserrat',sans-serif", fontSize: 11, letterSpacing: 1, cursor: "pointer", transition: "all 0.3s" }}>
-                                    {cat}
-                                </button>
-                            ))}
-                        </div>
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 30 }}>
-                            {filteredProducts.map(product => <ProductCard key={product.id} product={product} onAdd={() => addToCart(product, coop)} />)}
-                        </div>
-                    </div>
-                )}
-
-                {activeTab === "reviews" && (
-                    <div style={{ paddingBottom: 80 }}>
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(320px,1fr))", gap: 24 }}>
-                            {coop.reviewsList.map((r, i) => (
-                                <div key={i} style={{ background: "white", padding: "28px", boxShadow: "0 4px 20px rgba(0,0,0,0.06)" }}>
-                                    <div style={{ display: "flex", gap: 2, marginBottom: 12 }}>
-                                        {[...Array(5)].map((_,j) => <span key={j} style={{ color: j < r.rating ? "#c9a84c" : "#ddd", fontSize: 16 }}>★</span>)}
-                                    </div>
-                                    <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "#555", lineHeight: 1.7, fontStyle: "italic", marginBottom: 16 }}>"{r.text}"</p>
-                                    <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #f0ebe2", paddingTop: 12 }}>
-                                        <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, fontWeight: 600, color: "#1a1208" }}>{r.name}</span>
-                                        <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#999" }}>{r.date}</span>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                )}
-
-                {activeTab === "contact" && (
-                    <div style={{ paddingBottom: 80, maxWidth: 700 }}>
-                        <h3 style={{ fontSize: 28, fontWeight: 300, color: "#1a1208", marginBottom: 12 }}>Commande Personnalisée</h3>
-                        {showContactSuccess && <div style={{ background: "#4a6741", color: "white", padding: "20px 24px", fontFamily: "'Montserrat',sans-serif", fontSize: 13, marginBottom: 20 }}>✓ Votre message a été envoyé !</div>}
-                        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                            <input value={contactForm.name} onChange={e => setContactForm({...contactForm, name: e.target.value})} placeholder="Votre nom" style={{ padding: "14px 18px", border: "1px solid #e8dcc8", background: "white", fontSize: 14, outline: "none", fontFamily: "'Montserrat',sans-serif" }} />
-                            <input value={contactForm.email} onChange={e => setContactForm({...contactForm, email: e.target.value})} placeholder="Votre email" style={{ padding: "14px 18px", border: "1px solid #e8dcc8", background: "white", fontSize: 14, outline: "none", fontFamily: "'Montserrat',sans-serif" }} />
-                            <textarea value={contactForm.message} onChange={e => setContactForm({...contactForm, message: e.target.value})} placeholder="Décrivez votre projet..." rows={5} style={{ padding: "14px 18px", border: "1px solid #e8dcc8", background: "white", fontSize: 14, outline: "none", resize: "vertical", fontFamily: "'Montserrat',sans-serif" }} />
-                            <button onClick={handleContact} className="btn-gold" style={{ alignSelf: "flex-start" }}>Envoyer la Demande</button>
-                        </div>
-                    </div>
-                )}
-            </div>
+        {etape === "register" && (
+          <div style={{ display: "flex", gap: 8, marginBottom: 18 }}>
+            {[["cooperative","🏪 Coopérative"],["tourisme","🏨 Entité Touristique"]].map(([t,l]) => (
+              <button key={t} onClick={() => setForm({...form, userType: t})} style={{ flex: 1, padding: "11px", border: `2px solid ${form.userType===t?"#c9a84c":"#e8dcc8"}`, background: form.userType===t?"#faf7f2":"#fff", fontFamily: "'Montserrat',sans-serif", fontSize: 11, cursor: "pointer", color: form.userType===t?"#c9a84c":"#666" }}>{l}</button>
+            ))}
+          </div>
+        )}
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {etape === "register" && <input value={form.nom} onChange={e => setForm({...form, nom: e.target.value})} placeholder="Nom de votre établissement / coopérative" style={{ padding: "13px 16px", border: "1px solid #e8dcc8", fontSize: 13 }} />}
+          <input value={form.email} onChange={e => setForm({...form, email: e.target.value})} placeholder="Email professionnel" style={{ padding: "13px 16px", border: "1px solid #e8dcc8", fontSize: 13 }} />
+          <input type="password" value={form.password} onChange={e => setForm({...form, password: e.target.value})} placeholder="Mot de passe" style={{ padding: "13px 16px", border: "1px solid #e8dcc8", fontSize: 13 }} />
+          <button onClick={submit} className="btn btn-or" style={{ padding: "14px", fontSize: 12 }}>{etape === "login" ? "Se Connecter" : "Créer mon Compte"}</button>
         </div>
-    );
-}
-
-// ============================================================
-// PRODUCT CARD
-// ============================================================
-function ProductCard({ product, onAdd }) {
-    return (
-        <div className="product-card card-shadow" style={{ background: "white", overflow: "hidden", transition: "all 0.3s" }}>
-            <div style={{ height: 200, overflow: "hidden" }}>
-                <img src={product.image} alt={product.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-            </div>
-            <div style={{ padding: "20px" }}>
-                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#c9a84c", letterSpacing: 1, marginBottom: 6 }}>{product.category}</div>
-                <h4 style={{ fontSize: 18, fontWeight: 400, color: "#1a1208", marginBottom: 12 }}>{product.name}</h4>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <div>
-                        <span style={{ fontSize: 22, fontWeight: 600, color: "#c9a84c" }}>{product.price} MAD</span>
-                        <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#999", marginLeft: 4 }}>/{product.unit}</span>
-                    </div>
-                    <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: product.stock > 10 ? "#4a6741" : "#c4622d" }}>{product.stock > 0 ? `${product.stock} en stock` : "Épuisé"}</span>
-                </div>
-                <button onClick={onAdd} className="btn-gold" style={{ width: "100%", marginTop: 14, padding: "11px" }} disabled={product.stock === 0}>
-                    {product.stock > 0 ? "Ajouter au Panier" : "Épuisé"}
-                </button>
-            </div>
+        <div style={{ textAlign: "center", marginTop: 18, fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#999" }}>
+          {etape === "login"
+            ? <><span>Pas encore de compte ? </span><span onClick={() => setEtape("register")} style={{ color: "#c9a84c", cursor: "pointer" }}>S'inscrire</span></>
+            : <><span>Déjà inscrit ? </span><span onClick={() => setEtape("login")} style={{ color: "#c9a84c", cursor: "pointer" }}>Se connecter</span></>
+          }
         </div>
-    );
+      </div>
+    </div>
+  );
 }
 
-// ============================================================
-// PACKAGES PAGE
-// ============================================================
-function PackagesPage({ packages, addToCart }) {
-    return (
-        <div style={{ paddingTop: 75, minHeight: "100vh" }}>
-            <div style={{ background: "#1a1208", padding: "80px 5%", textAlign: "center" }}>
-                <div className="section-subtitle" style={{ color: "#c9a84c" }}>Cadeaux</div>
-                <h1 className="section-title" style={{ color: "white" }}>Coffrets Multi-Coopératives</h1>
-                <div className="ornament"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
-            </div>
-            <div style={{ maxWidth: 1400, margin: "0 auto", padding: "80px 5%" }}>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(350px,1fr))", gap: 40 }}>
-                    {packages.map(pkg => <PackageCard key={pkg.id} pkg={pkg} large onAdd={() => addToCart({ id: pkg.id, name: pkg.name, price: pkg.price, unit: "coffret", image: pkg.image, stock: 10 }, { name: "E-beldi" })} />)}
-                </div>
-            </div>
-            <Footer navigateTo={() => {}} />
+// ─────────────────────────────────────────────
+// PAGE À PROPOS
+// ─────────────────────────────────────────────
+function PageAPropos() {
+  return (
+    <div style={{ paddingTop: 72, minHeight: "100vh" }}>
+      <div style={{ height: 380, position: "relative", overflow: "hidden" }}>
+        <div style={{ position: "absolute", inset: 0, background: "url('https://images.unsplash.com/photo-1611735341450-74d61e660ad2?w=1600&q=85&auto=format&fit=crop') center/cover", filter: "brightness(.4)" }} />
+        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
+          <div>
+            <div className="sous-titre" style={{ color: "#c9a84c" }}>Notre Mission</div>
+            <h1 className="titre" style={{ color: "#fff" }}>À Propos de e-Beldi</h1>
+            <div className="orn"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
+          </div>
         </div>
-    );
-}
-
-function PackageCard({ pkg, large, onAdd }) {
-    return (
-        <div className="product-card card-shadow" style={{ background: large ? "white" : "rgba(255,255,255,0.05)", overflow: "hidden", border: large ? "none" : "1px solid rgba(201,168,76,0.2)", transition: "all 0.3s" }}>
-            <div style={{ position: "relative", height: large ? 250 : 180 }}>
-                <img src={pkg.image} alt={pkg.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                <div style={{ position: "absolute", top: 12, right: 12, background: "#c9a84c", color: "white", padding: "4px 12px", fontFamily: "'Montserrat',sans-serif", fontSize: 10, fontWeight: 600, letterSpacing: 1 }}>{pkg.badge}</div>
-            </div>
-            <div style={{ padding: large ? "28px" : "20px" }}>
-                <h3 style={{ fontSize: large ? 24 : 18, fontWeight: 400, color: large ? "#1a1208" : "white", marginBottom: 10 }}>{pkg.name}</h3>
-                <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: large ? "#666" : "rgba(255,255,255,0.6)", lineHeight: 1.7, marginBottom: 16 }}>{pkg.description}</p>
-                <div style={{ marginBottom: 16 }}>
-                    {pkg.items.map(item => <div key={item} style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: large ? "#555" : "rgba(255,255,255,0.6)", display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}><span style={{ color: "#c9a84c" }}>✦</span> {item}</div>)}
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: `1px solid ${large ? "#f0ebe2" : "rgba(201,168,76,0.2)"}`, paddingTop: 16 }}>
-                    <div>
-                        <div style={{ fontSize: large ? 28 : 22, fontWeight: 600, color: "#c9a84c" }}>{pkg.price} MAD</div>
-                        <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#999", textDecoration: "line-through" }}>{pkg.originalPrice} MAD</div>
-                    </div>
-                    {large && <button onClick={onAdd} className="btn-gold">Commander</button>}
-                </div>
-            </div>
+      </div>
+      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "80px 5%" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 80, alignItems: "center", marginBottom: 80 }}>
+          <div>
+            <div className="sous-titre">Notre Vision</div>
+            <h2 style={{ fontSize: 38, fontWeight: 300, color: "#1a1208", marginBottom: 20 }}>Connecter l'artisanat beldi au tourisme</h2>
+            <div className="orn"><span style={{ color: "#c9a84c", fontSize: 16 }}>✦</span></div>
+            <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "#555", lineHeight: 1.9, marginBottom: 16 }}>
+              e-Beldi est une plateforme numérique marocaine qui joue le rôle d'intermédiaire intelligent entre les coopératives artisanales de la région Marrakech-Safi et les entités touristiques.
+            </p>
+            <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "#555", lineHeight: 1.9 }}>
+              Elle valorise le savoir-faire local authentique — le Beldi — en le connectant directement à l'économie touristique régionale.
+            </p>
+          </div>
+          <img src="https://images.unsplash.com/photo-1590736969955-71cc94901144?w=700&q=85&auto=format&fit=crop" alt="" style={{ width: "100%", height: 380, objectFit: "cover" }} />
         </div>
-    );
-}
-
-// ============================================================
-// VISIBILITY PAGE
-// ============================================================
-function VisibilityPage({ clients }) {
-    return (
-        <div style={{ paddingTop: 75, minHeight: "100vh" }}>
-            <div style={{ background: "#1a1208", padding: "80px 5%", textAlign: "center" }}>
-                <div className="section-subtitle" style={{ color: "#c9a84c" }}>Confiance</div>
-                <h1 className="section-title" style={{ color: "white" }}>Nos Partenaires & Clients</h1>
-                <div className="ornament"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 28 }}>
+          {[["🌿","Authenticité Beldi","Chaque produit est certifié et fabriqué selon les méthodes traditionnelles de Marrakech-Safi."],["💫","Impact Direct","85% du prix de vente revient directement aux artisans des coopératives partenaires."],["🌍","Tourisme Responsable","Nous créons un lien structuré entre l'offre artisanale et la demande touristique régionale."]].map(([ic,t,d]) => (
+            <div key={t} style={{ padding: "36px 28px", background: "#fff", textAlign: "center", boxShadow: "0 4px 30px rgba(0,0,0,.06)", borderTop: "3px solid #c9a84c" }}>
+              <div style={{ fontSize: 38, marginBottom: 14 }}>{ic}</div>
+              <h3 style={{ fontSize: 20, fontWeight: 400, color: "#1a1208", marginBottom: 10 }}>{t}</h3>
+              <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#666", lineHeight: 1.8 }}>{d}</p>
             </div>
-            <div style={{ maxWidth: 1400, margin: "0 auto", padding: "80px 5%" }}>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(320px,1fr))", gap: 30 }}>
-                    {clients.map(c => (
-                        <div key={c.name} className="card-shadow" style={{ background: "white", overflow: "hidden" }}>
-                            <img src={c.image} alt={c.name} style={{ width: "100%", height: 180, objectFit: "cover" }} />
-                            <div style={{ padding: "24px" }}>
-                                <div style={{ fontSize: 18, fontWeight: 400, color: "#1a1208", marginBottom: 4 }}>{c.name}</div>
-                                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#c9a84c", letterSpacing: 1, marginBottom: 10 }}>{c.type}</div>
-                                <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "#666", lineHeight: 1.7 }}>{c.description}</p>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-                <div style={{ background: "#1a1208", padding: "60px", textAlign: "center", marginTop: 60 }}>
-                    <h2 style={{ fontSize: 36, fontWeight: 300, color: "white", marginBottom: 20 }}>Devenez Partenaire</h2>
-                    <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 14, color: "rgba(255,255,255,0.6)", maxWidth: 500, margin: "0 auto 32px", lineHeight: 1.8 }}>
-                        Vous gérez un hôtel, restaurant, spa ou boutique ? Approvisionnez-vous directement auprès de nos coopératives.
-                    </p>
-                    <button className="btn-gold">Nous Contacter</button>
-                </div>
-            </div>
-            <Footer navigateTo={() => {}} />
+          ))}
         </div>
-    );
+      </div>
+      <Footer aller={() => {}} />
+    </div>
+  );
 }
 
-// ============================================================
-// ABOUT PAGE
-// ============================================================
-function AboutPage() {
-    return (
-        <div style={{ paddingTop: 75, minHeight: "100vh" }}>
-            <div style={{ height: 400, position: "relative", overflow: "hidden" }}>
-                <div style={{ position: "absolute", inset: 0, background: "url('https://images.unsplash.com/photo-1539635278303-d4002c07eae3?w=1200&q=60') center/cover", filter: "brightness(0.4)" }} />
-                <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
-                    <div>
-                        <div className="section-subtitle" style={{ color: "#c9a84c" }}>Notre Mission</div>
-                        <h1 className="section-title" style={{ color: "white" }}>À Propos de E-beldi</h1>
-                        <div className="ornament"><span style={{ color: "#c9a84c", fontSize: 18 }}>✦</span></div>
-                    </div>
-                </div>
-            </div>
-            <div style={{ maxWidth: 1400, margin: "0 auto", padding: "80px 5%" }}>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 80, alignItems: "center", marginBottom: 100 }}>
-                    <div>
-                        <div className="section-subtitle">Notre Vision</div>
-                        <h2 style={{ fontSize: 40, fontWeight: 300, color: "#1a1208", marginBottom: 24 }}>Connecter les Artisanes au Monde</h2>
-                        <div className="ornament"><span style={{ color: "#c9a84c", fontSize: 16 }}>✦</span></div>
-                        <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 14, color: "#555", lineHeight: 1.9 }}>E-beldi est née d'une conviction : les femmes artisanes du Maroc méritent une vitrine digitale à la hauteur de leur talent.</p>
-                    </div>
-                    <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80" alt="" style={{ width: "100%", height: 400, objectFit: "cover" }} />
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 30, marginBottom: 100 }}>
-                    {[["🌿","Authenticité","Chaque produit est fabriqué selon des méthodes traditionnelles."],["💫","Équité","85% du prix de vente revient directement aux artisanes."],["🌍","Impact","Nous soutenons le développement durable et la préservation culturelle."]].map(([icon,title,desc]) => (
-                        <div key={title} style={{ padding: "40px 30px", background: "white", textAlign: "center", boxShadow: "0 4px 30px rgba(0,0,0,0.06)", borderTop: "3px solid #c9a84c" }}>
-                            <div style={{ fontSize: 40, marginBottom: 16 }}>{icon}</div>
-                            <h3 style={{ fontSize: 22, fontWeight: 400, color: "#1a1208", marginBottom: 12 }}>{title}</h3>
-                            <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "#666", lineHeight: 1.8 }}>{desc}</p>
-                        </div>
-                    ))}
-                </div>
-            </div>
-            <Footer navigateTo={() => {}} />
-        </div>
-    );
-}
-
-// ============================================================
-// COOPERATIVE DASHBOARD
-// ============================================================
-function CooperativeDashboard() {
-    const [products, setProducts] = useState([
-        { id: 1, name: "Huile d'Argan Pure", price: 120, stock: 50, category: "Huiles" },
-        { id: 2, name: "Savon Argan & Rose", price: 45, stock: 80, category: "Cosmétiques" },
-    ]);
-    const [newProduct, setNewProduct] = useState({ name: "", price: "", stock: "", category: "" });
-    const [activeSection, setActiveSection] = useState("products");
-
-    const addProduct = () => {
-        if (!newProduct.name || !newProduct.price) return;
-        setProducts(prev => [...prev, { id: Date.now(), ...newProduct, price: +newProduct.price, stock: +newProduct.stock }]);
-        setNewProduct({ name: "", price: "", stock: "", category: "" });
-    };
-
-    return (
-        <div style={{ paddingTop: 75, minHeight: "100vh", background: "#f5f1eb" }}>
-            <div style={{ background: "#1a1208", padding: "40px 5%" }}>
-                <div style={{ maxWidth: 1400, margin: "0 auto" }}>
-                    <h1 style={{ fontSize: 32, fontWeight: 300, color: "white", marginBottom: 6 }}>Tableau de Bord Coopérative</h1>
-                    <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#c9a84c", letterSpacing: 2 }}>COOPÉRATIVE ARGAN SOUSS</div>
-                </div>
-            </div>
-            <div style={{ maxWidth: 1400, margin: "0 auto", padding: "40px 5%", display: "grid", gridTemplateColumns: "240px 1fr", gap: 30 }}>
-                <div style={{ background: "white", padding: "20px 0", height: "fit-content", boxShadow: "0 4px 20px rgba(0,0,0,0.06)" }}>
-                    {[["products","📦 Mes Produits"],["orders","🛒 Commandes"],["stats","📊 Statistiques"],["profile","⚙️ Profil"],["location","📍 Localisation"]].map(([s,l]) => (
-                        <div key={s} onClick={() => setActiveSection(s)} style={{ padding: "14px 24px", cursor: "pointer", background: activeSection === s ? "#faf7f2" : "white", borderLeft: activeSection === s ? "3px solid #c9a84c" : "3px solid transparent", fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: activeSection === s ? "#c9a84c" : "#555", letterSpacing: 1, transition: "all 0.2s" }}>{l}</div>
-                    ))}
-                </div>
-                <div>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 20, marginBottom: 30 }}>
-                        {[["156","Commandes ce mois","↑ 12%"],["18,450 MAD","Revenus","↑ 8%"],["4","Produits","→ Stable"],["4.8★","Note moyenne","↑ 0.2"]].map(([v,l,t]) => (
-                            <div key={l} style={{ background: "white", padding: "20px 24px", boxShadow: "0 4px 20px rgba(0,0,0,0.06)" }}>
-                                <div style={{ fontSize: 24, fontWeight: 600, color: "#c9a84c", marginBottom: 4 }}>{v}</div>
-                                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#999", letterSpacing: 1 }}>{l}</div>
-                                <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#4a6741", marginTop: 6 }}>{t}</div>
-                            </div>
-                        ))}
-                    </div>
-                    {activeSection === "products" && (
-                        <div>
-                            <div style={{ background: "white", padding: "28px", marginBottom: 24, boxShadow: "0 4px 20px rgba(0,0,0,0.06)" }}>
-                                <h3 style={{ fontSize: 20, fontWeight: 400, color: "#1a1208", marginBottom: 20 }}>Ajouter un Produit</h3>
-                                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr auto", gap: 12 }}>
-                                    {[["name","Nom"],["price","Prix (MAD)"],["stock","Stock"],["category","Catégorie"]].map(([field,ph]) => (
-                                        <input key={field} value={newProduct[field]} onChange={e => setNewProduct({...newProduct, [field]: e.target.value})} placeholder={ph} style={{ padding: "12px 16px", border: "1px solid #e8dcc8", fontSize: 13, outline: "none", fontFamily: "'Montserrat',sans-serif" }} />
-                                    ))}
-                                    <button onClick={addProduct} className="btn-gold" style={{ padding: "12px 24px", whiteSpace: "nowrap" }}>+ Ajouter</button>
-                                </div>
-                            </div>
-                            <div style={{ background: "white", boxShadow: "0 4px 20px rgba(0,0,0,0.06)", overflow: "hidden" }}>
-                                <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                                    <thead>
-                                    <tr style={{ borderBottom: "2px solid #c9a84c" }}>
-                                        {["Produit","Prix","Stock","Catégorie","Actions"].map(h => <th key={h} style={{ padding: "16px 20px", textAlign: "left", fontFamily: "'Montserrat',sans-serif", fontSize: 11, letterSpacing: 2, color: "#c9a84c", textTransform: "uppercase" }}>{h}</th>)}
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-                                    {products.map((p, i) => (
-                                        <tr key={p.id} style={{ borderBottom: "1px solid #f0ebe2", background: i % 2 === 0 ? "white" : "#faf7f2" }}>
-                                            <td style={{ padding: "14px 20px", fontSize: 15, color: "#1a1208" }}>{p.name}</td>
-                                            <td style={{ padding: "14px 20px", fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: "#c9a84c", fontWeight: 600 }}>{p.price} MAD</td>
-                                            <td style={{ padding: "14px 20px", fontFamily: "'Montserrat',sans-serif", fontSize: 13, color: p.stock > 10 ? "#4a6741" : "#c4622d" }}>{p.stock}</td>
-                                            <td style={{ padding: "14px 20px" }}><span className="tag">{p.category}</span></td>
-                                            <td style={{ padding: "14px 20px" }}><button onClick={() => setProducts(prev => prev.filter(x => x.id !== p.id))} style={{ background: "none", border: "1px solid #c4622d", color: "#c4622d", padding: "6px 14px", cursor: "pointer", fontFamily: "'Montserrat',sans-serif", fontSize: 11 }}>Supprimer</button></td>
-                                        </tr>
-                                    ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    )}
-                </div>
-            </div>
-        </div>
-    );
-}
-
-// ============================================================
-// CART PANEL
-// ============================================================
-function CartPanel({ cart, removeFromCart, updateQty, cartTotal, setShowCart, showNotif }) {
-    const [step, setStep] = useState("cart");
-    const [delivery, setDelivery] = useState("standard");
-    const deliveryCost = delivery === "express" ? 50 : delivery === "standard" ? 25 : 0;
-    const total = cartTotal + deliveryCost;
-
-    return (
-        <div style={{ position: "fixed", inset: 0, zIndex: 2000 }}>
-            <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.5)" }} onClick={() => setShowCart(false)} />
-            <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "min(480px,95vw)", background: "white", display: "flex", flexDirection: "column", animation: "slideIn 0.3s ease" }}>
-                <div style={{ padding: "24px 28px", background: "#1a1208", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <div>
-                        <h2 style={{ color: "white", fontSize: 20, fontWeight: 300 }}>Mon Panier</h2>
-                        <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#c9a84c", marginTop: 2 }}>{cart.length} article{cart.length > 1 ? "s" : ""}</div>
-                    </div>
-                    <button onClick={() => setShowCart(false)} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.6)", fontSize: 24, cursor: "pointer" }}>✕</button>
-                </div>
-                <div style={{ flex: 1, overflowY: "auto", padding: "20px 28px" }}>
-                    {cart.length === 0 ? (
-                        <div style={{ textAlign: "center", padding: "60px 20px", color: "#999", fontFamily: "'Montserrat',sans-serif", fontSize: 13 }}>
-                            <div style={{ fontSize: 40, marginBottom: 12 }}>🛒</div>Votre panier est vide
-                        </div>
-                    ) : (
-                        cart.map(item => (
-                            <div key={item.id} style={{ display: "flex", gap: 14, marginBottom: 20, paddingBottom: 20, borderBottom: "1px solid #f0ebe2" }}>
-                                <img src={item.image} alt={item.name} style={{ width: 70, height: 70, objectFit: "cover", flexShrink: 0 }} />
-                                <div style={{ flex: 1 }}>
-                                    <div style={{ fontSize: 15, color: "#1a1208", marginBottom: 4 }}>{item.name}</div>
-                                    <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, color: "#c9a84c", marginBottom: 8 }}>{item.cooperativeName}</div>
-                                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                        <div style={{ display: "flex", alignItems: "center", gap: 8, border: "1px solid #e8dcc8" }}>
-                                            <button onClick={() => updateQty(item.id, item.qty - 1)} style={{ width: 28, height: 28, border: "none", background: "none", cursor: "pointer", fontSize: 16, color: "#666" }}>-</button>
-                                            <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, minWidth: 16, textAlign: "center" }}>{item.qty}</span>
-                                            <button onClick={() => updateQty(item.id, item.qty + 1)} style={{ width: 28, height: 28, border: "none", background: "none", cursor: "pointer", fontSize: 16, color: "#666" }}>+</button>
-                                        </div>
-                                        <div style={{ fontFamily: "'Montserrat',sans-serif", fontWeight: 600, color: "#c9a84c", fontSize: 15 }}>{item.price * item.qty} MAD</div>
-                                    </div>
-                                </div>
-                                <button onClick={() => removeFromCart(item.id)} style={{ background: "none", border: "none", color: "#ccc", cursor: "pointer", fontSize: 18, alignSelf: "flex-start" }}>✕</button>
-                            </div>
-                        ))
-                    )}
-                </div>
-                <div style={{ padding: "20px 28px", borderTop: "1px solid #e8dcc8", background: "white" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16, fontSize: 18, color: "#1a1208" }}>
-                        <span>Total</span><span style={{ color: "#c9a84c", fontWeight: 600 }}>{cartTotal} MAD</span>
-                    </div>
-                    <button className="btn-gold" style={{ width: "100%", padding: "15px" }} disabled={cart.length === 0}>Passer la Commande →</button>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-// ============================================================
-// CHATBOT
-// ============================================================
-function Chatbot({ show, setShow, faq }) {
-    const [messages, setMessages] = useState([{ from: "bot", text: "Bonjour ! Je suis l'assistant E-beldi. Comment puis-je vous aider?" }]);
-    const [input, setInput] = useState("");
-    const [isTyping, setIsTyping] = useState(false);
-    const messagesEndRef = useRef(null);
-
-    useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
-
-    const getResponse = (msg) => {
-        const lower = msg.toLowerCase();
-        if (lower.includes("abonnement") || lower.includes("plan") || lower.includes("tarif")) return "Nous proposons 3 types d'abonnements : pour les Coopératives (100 DH ou 250 DH/an), pour les Particuliers (gratuit ou 79 MAD/mois), et pour les Hôtels & Spas (dès 890 MAD/mois). Cliquez sur 'Abonnements' dans le menu pour voir tous les détails!";
-        if (lower.includes("livraison") || lower.includes("délai")) return "La livraison standard prend 3-5 jours ouvrables (25 MAD). L'express est disponible sous 24-48h (50 MAD). Le retrait en coopérative est gratuit!";
-        if (lower.includes("paiement")) return "Nous acceptons les cartes Visa/Mastercard, le virement bancaire, et le paiement à la livraison pour le Maroc.";
-        if (lower.includes("coopérative")) return "Nous travaillons avec 4 coopératives: Argan Souss, Tapis Haut Atlas, Safran de Taliouine et Poterie Fès.";
-        return "Je ne suis pas sûr de comprendre. Demandez-moi des infos sur les abonnements, la livraison, les coopératives ou les produits!";
-    };
-
-    const sendMessage = () => {
-        if (!input.trim()) return;
-        const userMsg = input.trim();
-        setMessages(prev => [...prev, { from: "user", text: userMsg }]);
-        setInput("");
-        setIsTyping(true);
-        setTimeout(() => { setIsTyping(false); setMessages(prev => [...prev, { from: "bot", text: getResponse(userMsg) }]); }, 1200);
-    };
-
-    return (
-        <>
-            <button onClick={() => setShow(!show)} style={{ position: "fixed", bottom: 30, right: 30, width: 60, height: 60, borderRadius: "50%", background: "linear-gradient(135deg,#c9a84c,#8b6914)", border: "none", cursor: "pointer", boxShadow: "0 8px 25px rgba(201,168,76,0.5)", fontSize: 24, zIndex: 1000, animation: show ? "none" : "pulse 3s infinite" }}>
-                {show ? "✕" : "💬"}
-            </button>
-            {show && (
-                <div style={{ position: "fixed", bottom: 105, right: 30, width: "min(380px,90vw)", height: 520, background: "white", boxShadow: "0 20px 60px rgba(0,0,0,0.2)", display: "flex", flexDirection: "column", zIndex: 999, animation: "fadeIn 0.3s ease", border: "1px solid rgba(201,168,76,0.2)" }}>
-                    <div style={{ background: "#1a1208", padding: "16px 20px", display: "flex", alignItems: "center", gap: 12 }}>
-                        <div style={{ width: 40, height: 40, borderRadius: "50%", background: "linear-gradient(135deg,#c9a84c,#8b6914)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>🤖</div>
-                        <div>
-                            <div style={{ color: "white", fontSize: 15, fontWeight: 400 }}>Assistant E-beldi</div>
-                            <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, color: "#c9a84c", letterSpacing: 1 }}>EN LIGNE</div>
-                        </div>
-                    </div>
-                    <div style={{ flex: 1, overflowY: "auto", padding: "16px" }}>
-                        {messages.map((m, i) => (
-                            <div key={i} style={{ display: "flex", justifyContent: m.from === "user" ? "flex-end" : "flex-start", marginBottom: 12 }}>
-                                <div style={{ maxWidth: "80%", padding: "10px 14px", background: m.from === "user" ? "linear-gradient(135deg,#c9a84c,#8b6914)" : "#faf7f2", color: m.from === "user" ? "white" : "#333", fontFamily: "'Montserrat',sans-serif", fontSize: 13, lineHeight: 1.5, borderRadius: m.from === "user" ? "12px 12px 0 12px" : "12px 12px 12px 0" }}>{m.text}</div>
-                            </div>
-                        ))}
-                        {isTyping && <div style={{ display: "flex", gap: 6, padding: "10px 14px", background: "#faf7f2", width: "fit-content" }}>{[...Array(3)].map((_,i) => <div key={i} style={{ width: 8, height: 8, borderRadius: "50%", background: "#c9a84c", animation: "pulse 1.4s infinite", animationDelay: `${i*0.2}s` }} />)}</div>}
-                        <div ref={messagesEndRef} />
-                    </div>
-                    <div style={{ padding: "8px 12px", borderTop: "1px solid #f0ebe2", display: "flex", gap: 6, flexWrap: "wrap" }}>
-                        {["Abonnements","Livraison","Coopératives","Contact"].map(q => (
-                            <button key={q} onClick={() => setInput(q)} style={{ background: "none", border: "1px solid #c9a84c", color: "#c9a84c", padding: "4px 10px", fontFamily: "'Montserrat',sans-serif", fontSize: 10, cursor: "pointer", borderRadius: 12 }}>{q}</button>
-                        ))}
-                    </div>
-                    <div style={{ padding: "12px 16px", borderTop: "1px solid #f0ebe2", display: "flex", gap: 10 }}>
-                        <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === "Enter" && sendMessage()} placeholder="Posez votre question..." style={{ flex: 1, padding: "10px 14px", border: "1px solid #e8dcc8", fontSize: 13, outline: "none", fontFamily: "'Montserrat',sans-serif" }} />
-                        <button onClick={sendMessage} className="btn-gold" style={{ padding: "10px 16px" }}>→</button>
-                    </div>
-                </div>
-            )}
-        </>
-    );
-}
-
-// ============================================================
-// AUTH MODAL
-// ============================================================
-function AuthModal({ type, setAuthModal, setIsLoggedIn, setUserType, navigateTo, showNotif }) {
-    const [form, setForm] = useState({ email: "", password: "", name: "", userType: "client" });
-    const [step, setStep] = useState(type);
-
-    const handleSubmit = () => {
-        setIsLoggedIn(true);
-        setUserType(form.userType);
-        setAuthModal(null);
-        if (form.userType === "cooperative") navigateTo("dashboard");
-        showNotif(`Bienvenue sur E-beldi!`);
-    };
-
-    return (
-        <div style={{ position: "fixed", inset: 0, zIndex: 3000, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.6)" }} onClick={() => setAuthModal(null)} />
-            <div style={{ position: "relative", background: "white", width: "min(460px,90vw)", padding: "40px", zIndex: 1, animation: "fadeIn 0.3s ease" }}>
-                <button onClick={() => setAuthModal(null)} style={{ position: "absolute", top: 16, right: 16, background: "none", border: "none", fontSize: 20, cursor: "pointer", color: "#999" }}>✕</button>
-                <div style={{ textAlign: "center", marginBottom: 32 }}>
-                    <div style={{ fontSize: 22, fontWeight: 600, color: "#1a1208", letterSpacing: 3 }}>E-<span style={{ color: "#c9a84c" }}>Beldi</span></div>
-                    <h2 style={{ fontSize: 28, fontWeight: 300, color: "#1a1208", marginTop: 16 }}>{step === "login" ? "Connexion" : "Créer un Compte"}</h2>
-                </div>
-                {step === "register" && (
-                    <div style={{ display: "flex", gap: 10, marginBottom: 20 }}>
-                        {[["client","🛒 Client"],["cooperative","🏪 Coopérative"]].map(([t,l]) => (
-                            <button key={t} onClick={() => setForm({...form, userType: t})} style={{ flex: 1, padding: "12px", border: `2px solid ${form.userType === t ? "#c9a84c" : "#e8dcc8"}`, background: form.userType === t ? "#faf7f2" : "white", fontFamily: "'Montserrat',sans-serif", fontSize: 12, cursor: "pointer", color: form.userType === t ? "#c9a84c" : "#666" }}>{l}</button>
-                        ))}
-                    </div>
-                )}
-                <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                    {step === "register" && <input value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="Votre nom" style={{ padding: "14px 18px", border: "1px solid #e8dcc8", fontSize: 14, outline: "none" }} />}
-                    <input value={form.email} onChange={e => setForm({...form, email: e.target.value})} placeholder="Email" style={{ padding: "14px 18px", border: "1px solid #e8dcc8", fontSize: 14, outline: "none" }} />
-                    <input type="password" value={form.password} onChange={e => setForm({...form, password: e.target.value})} placeholder="Mot de passe" style={{ padding: "14px 18px", border: "1px solid #e8dcc8", fontSize: 14, outline: "none" }} />
-                    <button onClick={handleSubmit} className="btn-gold" style={{ padding: "15px", fontSize: 13 }}>{step === "login" ? "Se Connecter" : "Créer mon Compte"}</button>
-                </div>
-                <div style={{ textAlign: "center", marginTop: 20, fontFamily: "'Montserrat',sans-serif", fontSize: 12, color: "#999" }}>
-                    {step === "login" ? <><span>Pas encore de compte? </span><span onClick={() => setStep("register")} style={{ color: "#c9a84c", cursor: "pointer" }}>S'inscrire</span></> : <><span>Déjà inscrit? </span><span onClick={() => setStep("login")} style={{ color: "#c9a84c", cursor: "pointer" }}>Se connecter</span></>}
-                </div>
-            </div>
-        </div>
-    );
-}
-
-// ============================================================
+// ─────────────────────────────────────────────
 // FOOTER
-// ============================================================
-function Footer({ navigateTo }) {
-    return (
-        <footer style={{ background: "#1a1208", padding: "80px 5% 40px", color: "rgba(255,255,255,0.6)" }}>
-            <div style={{ maxWidth: 1400, margin: "0 auto" }}>
-                <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 60, marginBottom: 60 }}>
-                    <div>
-                        <div style={{ fontSize: 22, fontWeight: 600, color: "white", letterSpacing: 3, marginBottom: 12 }}>E-<span style={{ color: "#c9a84c" }}>Beldi</span></div>
-                        <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 13, lineHeight: 1.8, maxWidth: 280 }}>Connecter les coopératives féminines du Maroc au monde entier. Chaque achat soutient directement les artisanes.</p>
-                    </div>
-                    <div>
-                        <h4 style={{ color: "white", fontSize: 12, letterSpacing: 3, textTransform: "uppercase", fontFamily: "'Montserrat',sans-serif", marginBottom: 20 }}>Navigation</h4>
-                        {["Accueil","Explorer","Coffrets","Abonnements","Partenaires","À Propos"].map(l => <div key={l} style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, marginBottom: 10, cursor: "pointer" }}>{l}</div>)}
-                    </div>
-                    <div>
-                        <h4 style={{ color: "white", fontSize: 12, letterSpacing: 3, textTransform: "uppercase", fontFamily: "'Montserrat',sans-serif", marginBottom: 20 }}>Coopératives</h4>
-                        {cooperativesData.map(c => <div key={c.id} style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, marginBottom: 10, cursor: "pointer" }}>{c.name}</div>)}
-                    </div>
-                    <div>
-                        <h4 style={{ color: "white", fontSize: 12, letterSpacing: 3, textTransform: "uppercase", fontFamily: "'Montserrat',sans-serif", marginBottom: 20 }}>Contact</h4>
-                        {["📍 Marrakech, Maroc","📞 +212 528 000 000","✉️ contact@ebeldi.ma","🕐 Lun-Ven 9h-18h"].map(l => <div key={l} style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, marginBottom: 10 }}>{l}</div>)}
-                    </div>
-                </div>
-                <div style={{ borderTop: "1px solid rgba(201,168,76,0.15)", paddingTop: 30, display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
-                    <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11 }}>© 2025 E-beldi. Tous droits réservés.</span>
-                    <div style={{ display: "flex", gap: 20 }}>
-                        {["CGV","Confidentialité","Mentions Légales"].map(l => <span key={l} style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, cursor: "pointer" }}>{l}</span>)}
-                    </div>
-                </div>
-            </div>
-        </footer>
-    );
+// ─────────────────────────────────────────────
+function Footer({ aller }) {
+  return (
+    <footer style={{ background: "#1a1208", padding: "70px 5% 36px", color: "rgba(255,255,255,.55)" }}>
+      <div style={{ maxWidth: 1400, margin: "0 auto" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 50, marginBottom: 50 }}>
+          <div>
+            <div style={{ fontSize: 20, fontWeight: 700, color: "#fff", letterSpacing: 3, marginBottom: 8 }}>e-<span style={{ color: "#c9a84c" }}>Beldi</span></div>
+            <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 9, letterSpacing: 3, color: "#c9a84c", marginBottom: 14 }}>MARRAKECH-SAFI · ARTISANAT BELDI</div>
+            <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 12, lineHeight: 1.8, maxWidth: 260 }}>Plateforme d'intermédiation entre les coopératives artisanales certifiées de Marrakech-Safi et les entités touristiques.</p>
+          </div>
+          <div>
+            <h4 style={{ color: "#fff", fontSize: 10, letterSpacing: 3, textTransform: "uppercase", fontFamily: "'Montserrat',sans-serif", marginBottom: 18 }}>Navigation</h4>
+            {["Accueil","Catalogue","Espace Tourisme","Partenaires","Abonnements","À Propos"].map(l => <div key={l} style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, marginBottom: 9, cursor: "pointer" }}>{l}</div>)}
+          </div>
+          <div>
+            <h4 style={{ color: "#fff", fontSize: 10, letterSpacing: 3, textTransform: "uppercase", fontFamily: "'Montserrat',sans-serif", marginBottom: 18 }}>Coopératives</h4>
+            {cooperatives.map(c => <div key={c.id} style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, marginBottom: 9, cursor: "pointer" }}>{c.name}</div>)}
+          </div>
+          <div>
+            <h4 style={{ color: "#fff", fontSize: 10, letterSpacing: 3, textTransform: "uppercase", fontFamily: "'Montserrat',sans-serif", marginBottom: 18 }}>Contact</h4>
+            {["📍 Marrakech, Maroc","📞 +212 528 000 000","✉️ contact@ebeldi.ma","🕐 Lun-Ven 9h-18h"].map(l => <div key={l} style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 11, marginBottom: 9 }}>{l}</div>)}
+          </div>
+        </div>
+        <div style={{ borderTop: "1px solid rgba(201,168,76,.15)", paddingTop: 26, display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
+          <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10 }}>© 2025 e-Beldi. Tous droits réservés. Marrakech-Safi, Maroc.</span>
+          <div style={{ display: "flex", gap: 18 }}>
+            {["CGV","Confidentialité","Mentions Légales"].map(l => <span key={l} style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 10, cursor: "pointer" }}>{l}</span>)}
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
 }
