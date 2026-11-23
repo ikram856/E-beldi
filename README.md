@@ -1,16 +1,32 @@
-# React + Vite
+# 🛍️ E-beldi
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Live demo:** https://e-beldi.vercel.app
 
-Currently, two official plugins are available:
+Web platform promoting **certified artisan cooperatives of the Marrakech-Safi region**: customers discover and buy beldi products, and tourism businesses (hotels, riads, agencies, guides) partner with the cooperatives.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
 
-## React Compiler
+- **Cooperatives catalogue** — certified cooperatives and their products
+- **Interactive map** of the cooperatives (Leaflet)
+- **Cart & delivery** for customers
+- **B2B tourism space** — partnership requests for hotels, riads, agencies and guides
+- **Subscription plans** for partners
+- **Product management** — cooperatives can add their products
+- **QR codes** (qrcode.react)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Stack
 
-## Expanding the ESLint configuration
+React 19 · Vite · Leaflet / react-leaflet · qrcode.react · deployed on Vercel
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Run locally
+
+```bash
+git clone https://github.com/ikram856/E-beldi.git
+cd E-beldi
+npm install
+npm run dev
+```
+
+## Team
+
+Student team project — Ikram Ezziouani and teammates.
